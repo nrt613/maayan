@@ -32,9 +32,9 @@ const OUT_PDF = process.env.HASKAMA_OUT || path.join(DIR, "maayan-daf.pdf");
 const link = (href, text) => `<a href="${href}" dir="ltr">${text || href.replace(/^https:\/\//, "")}</a>`;
 
 const need = [
-  ["החשבון מורכב", "חודש מלא וחסר, הפלגות, עונת יום ועונת לילה. בחישוב ידני ובלוח נייר קל לטעות בתאריך."],
-  ["קל לשכוח", "הפסק טהרה לפני השקיעה, בדיקת בוקר וערב, עונת פרישה שמתחילה כבר בלילה."],
-  ["הכלים הקיימים אינם לכל בית", "יש הדורשים אינטרנט, הרשמה ושמירת היומן בשרת, ויש שאינם מפרטים לפי איזו שיטה הם מחשבים."],
+  ["לא כולם בקיאים", "ציבורים רחבים מבקשים לשמור על טהרת המשפחה, ואינם בקיאים בפרטי ההלכות."],
+  ["ההלכות מרובות בפרטים", "הפסק טהרה, בדיקות, שבעה נקיים, ליל טבילה ועונות פרישה, וכל אחד מהם בזמנו."],
+  ["נדרש ליווי", "כלי שמראה לאישה בכל יום היכן היא עומדת ומה עליה לעשות עכשיו, ומפנה אותה לרב בכל ספק."],
 ];
 
 const steps = [
@@ -54,14 +54,14 @@ const shots = [
 ];
 
 const caution = [
-  "<b>אינה פוסקת הלכה.</b> בספק או במחלוקת היא אינה מכריעה בשקט: היא כותבת ״יש לשאול רב״, ומציינת מה היא עושה בינתיים.",
+  "<b>אינה פוסקת הלכה.</b> במקום של ספק היא אינה מכריעה בשקט: היא כותבת ״יש לשאול רב״, ומציינת מה היא עושה בינתיים.",
   "<b>אינה רושמת דבר מעצמה.</b> הפסק טהרה ובדיקה נרשמים רק בידי האישה, ושבעה נקיים נספרים רק מהפסק שנרשם.",
   "<b>אינה מחשבת בלי מנהג.</b> עד שהאישה בוחרת את מנהגה, אין שום חישוב. וכל הגדרה ניתנת לשינוי ״לפי הוראת הרב״.",
   "<b>מקרבת אל הרב.</b> ״דוח לבירור״ מסכם למורה ההוראה את הרישומים, המועדים והשאלות, כדי שהשאלה תגיע אליו מדויקת.",
 ];
 
 const plus = [
-  ["offline", "בלי אינטרנט כלל", "אינה מתחברת לרשת; באנדרואיד אין לה אפילו הרשאת אינטרנט. יש גם גרסה למחשב, בלי אינטרנט."],
+  ["offline", "בלי אינטרנט כלל", "האפליקציה המותקנת אינה מתחברת לרשת; באנדרואיד אין לה אפילו הרשאת אינטרנט."],
   ["phone", "היומן נשאר במכשיר בלבד", "בלי הרשמה, בלי חשבון ובלי שרת. אף אחד, גם לא מפתחי האפליקציה, אינו יכול לראות את הרישומים."],
   ["book", "לפי המנהג של כל בית", "ספרדי (מרן הרב עובדיה יוסף זצ״ל או הבן איש חי), אשכנזי (רגיל או כרתי ופלתי) וחב״ד."],
   ["bell", "תזכורת לפני הזמן, לא אחריו", "לפי השקיעה וצאת הכוכבים במקומה: הפסק ובדיקת ערב שעה לפני השקיעה, עונת לילה לפני השקיעה."],
@@ -111,7 +111,7 @@ h2::after{content:"";flex:1;height:.3mm;background:linear-gradient(to left,var(-
 .mast .to b{display:block;font-family:"Frank",serif;font-size:11.5pt;color:var(--plum);font-weight:700}
 .lead{font-size:11.6pt;line-height:1.6;padding:3.6mm 5mm;background:var(--soft);border-radius:3mm;border-inline-start:1.1mm solid var(--accent)}
 .sec{margin-top:5.2mm}
-.p2 .sec{margin-top:4.6mm}
+.p2 .sec{margin-top:6mm}
 .p2 h2{margin-bottom:2.2mm;font-size:15.5pt}
 
 .need{display:grid;grid-template-columns:repeat(3,1fr);gap:3.5mm}
@@ -166,7 +166,7 @@ h2::after{content:"";flex:1;height:.3mm;background:linear-gradient(to left,var(-
 .qr{text-align:center;font-size:7.6pt;color:var(--muted);line-height:1.35}
 .qr svg,.qr img{width:22mm;height:22mm;display:block;margin:0 auto 1.2mm}
 
-.ask{margin-top:4.5mm;display:grid;grid-template-columns:1fr auto;gap:8mm;align-items:center;border:.4mm solid var(--gold);border-radius:3mm;padding:4.2mm 6mm;background:#fffdf7}
+.ask{margin-top:6.5mm;display:grid;grid-template-columns:1fr auto;gap:8mm;align-items:center;border:.4mm solid var(--gold);border-radius:3mm;padding:4.2mm 6mm;background:#fffdf7}
 .ask p{font-size:11pt;line-height:1.6}
 .ask .sig{text-align:left;font-size:9pt;color:var(--muted);line-height:1.6;white-space:nowrap}
 .ask .sig b{font-family:"Frank",serif;font-size:12pt;color:var(--plum);display:block}
@@ -185,12 +185,12 @@ h2::after{content:"";flex:1;height:.3mm;background:linear-gradient(to left,var(-
     <div class="to"><b>דף הצגה</b>כסלו תשפ״ז</div>
   </header>
 
-  <p class="lead"><b>מעיין</b> היא אפליקציה חינמית שמלווה את האישה יום אחר יום בשמירת טהרת המשפחה: רישום, חישוב המועדים לפי מנהגה, ותזכורת בזמן הנכון. היא פועלת <b>בלי אינטרנט כלל</b>, והיומן נשאר רק במכשיר של האישה. היא נבנתה כדי שכל בית יוכל לשמור על ההלכה בדיוק ובקלות, <b>ואינה באה במקום מורה ההוראה, אלא מפנה אליו.</b></p>
+  <p class="lead"><b>מעיין</b> היא אפליקציה חינמית שמלווה את האישה בשמירת טהרת המשפחה, שלב אחר שלב. בכל יום היא מראה לה היכן היא עומדת ומה עליה לעשות עכשיו, מחשבת את המועדים לפי מנהגה, ומזכירה לה בזמן. האפליקציה המותקנת פועלת <b>בלי אינטרנט כלל</b>, והיומן נשאר רק במכשיר של האישה. <b>היא אינה באה במקום מורה ההוראה, אלא מפנה אליו.</b></p>
 
   <div class="sec">
     <h2>הצורך</h2>
     <div class="need">${need.map(n => `<div><b>${n[0]}</b><span>${n[1]}</span></div>`).join("")}</div>
-    <p class="aim">מעיין מיועדת לעשרות אלפי בתים שומרי טהרה, בארץ ובתפוצות: <b>כלי אחד, מדויק ופרטי, בשפתם ולפי מנהגם.</b></p>
+    <p class="aim">מעיין מלווה את האישה לאורך כל התהליך, <b>שלב אחר שלב, בשפתה ולפי מנהגה.</b></p>
   </div>
 
   <div class="sec">
@@ -210,14 +210,13 @@ h2::after{content:"";flex:1;height:.3mm;background:linear-gradient(to left,var(-
 
   <div class="sec">
     <h2>מה מייחד את מעיין</h2>
-    <p class="intro">למיטב ידיעתנו, אין היום כלי אחר שמצרף את כל אלה יחד:</p>
     <div class="plus">${plus.map(p => `<div>${I[p[0]]}<p><b>${p[1]}</b><span>${p[2]}</span></p></div>`).join("")}</div>
   </div>
 
   <div class="sec">
     <h2>דיוק שנבדק</h2>
     <div class="nums">
-      <div><b>146</b><span>מקרים שבהם החישוב נבדק מחדש לפני כל עדכון</span></div>
+      <div><b>146</b><span>בדיקות קבועות של החישוב, וכולן עוברות</span></div>
       <div><b>181,229</b><span>השוואות של הלוח וזמני השמש מול חישוב עצמאי, בלי כישלון</span></div>
       <div><b>99</b><span>עמודי מפרט: כל כלל, לפי כל מנהג, לבדיקת תלמידי חכמים</span></div>
     </div>
@@ -240,7 +239,7 @@ h2::after{content:"";flex:1;height:.3mm;background:linear-gradient(to left,var(-
   </div>
 
   <div class="ask">
-    <p>מעיין היא כלי עזר לרישום ולתכנון, ואינה באה במקום מורה הוראה. <b>היא חינמית, ונבנתה לזיכוי הרבים: שכל בית יוכל לשמור על טהרת המשפחה בדיוק, בקלות ובפרטיות.</b></p>
+    <p>מעיין היא כלי עזר לרישום ולתכנון, ואינה באה במקום מורה הוראה. <b>היא חינמית, בלי פרסומות ובלי רכישות, ונבנתה לזיכוי הרבים.</b></p>
     <div class="sig"><b>${SIGN[0]}</b>${SIGN.slice(1).join("<br>")}</div>
   </div>
   <div class="foot"><span>מעיין · יומן טהרת המשפחה</span><span>2 / 2</span></div>
@@ -251,7 +250,8 @@ h2::after{content:"";flex:1;height:.3mm;background:linear-gradient(to left,var(-
 `;
 
 (async () => {
-  const out = path.join(DIR, "haskama.html");
+  // עותק אישי (HASKAMA_SIGN) לא נכתב לתיקיית המאגר, כדי שפרטים אישיים לא ייכנסו ל-git
+  const out = path.join(DIR, process.env.HASKAMA_SIGN ? ".haskama-personal.html" : "haskama.html");
   fs.writeFileSync(out, html);
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 794, height: 1123 }, deviceScaleFactor: 2 });
@@ -271,5 +271,6 @@ h2::after{content:"";flex:1;height:.3mm;background:linear-gradient(to left,var(-
     for (let i = 0; i < pages.length; i++) await pages[i].screenshot({ path: path.join(process.argv[process.argv.indexOf("--png") + 1] || DIR, `preview-${i + 1}.png`) });
   }
   await browser.close();
+  if (process.env.HASKAMA_SIGN) fs.unlinkSync(out);
   console.log("ok", OUT_PDF);
 })().catch(e => { console.error(e); process.exit(1); });
