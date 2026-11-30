@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-/* מסמך קצר לרב, לבקשת הסכמה: present/haskama/maayan-larav.pdf (שני עמודי A4).
+/* דף הצגה כללי של מעיין (לא לרב מסוים): present/haskama/maayan-daf.pdf (שני עמודי A4).
  * הרצה:  node present/haskama/screens.js he   (צילומי מסך עדכניים)
- *        node present/haskama/build.js        (haskama.html ו-maayan-larav.pdf; עם --png גם תצוגה מקדימה)
+ *        node present/haskama/build.js        (haskama.html ו-maayan-daf.pdf; עם --png גם תצוגה מקדימה)
  * המספרים (בדיקות, השוואות, עמודים) נכונים ליום הבנייה; לעדכן אם המנוע או המסמכים השתנו.
  */
 "use strict";
@@ -26,6 +26,9 @@ const I = {
 };
 
 const SITE = "https://nrt613.github.io/maayan/";
+// פרטי קשר: ברירת מחדל בלי שם וטלפון (המאגר ציבורי). לעותק אישי: HASKAMA_SIGN="שם|טלפון|מייל" HASKAMA_OUT=/path/file.pdf
+const SIGN = (process.env.HASKAMA_SIGN || "ליצירת קשר|natan.taieb@gmail.com").split("|");
+const OUT_PDF = process.env.HASKAMA_OUT || path.join(DIR, "maayan-daf.pdf");
 const link = (href, text) => `<a href="${href}" dir="ltr">${text || href.replace(/^https:\/\//, "")}</a>`;
 
 const need = [
@@ -179,7 +182,7 @@ h2::after{content:"";flex:1;height:.3mm;background:linear-gradient(to left,var(-
       <h1>מעיין</h1>
       <div class="sub">יומן טהרת המשפחה · פשוט, פרטי ומדויק</div>
     </div>
-    <div class="to"><b>מוגש לעיון הרב ולהסכמתו</b>כסלו תשפ״ז</div>
+    <div class="to"><b>דף הצגה</b>כסלו תשפ״ז</div>
   </header>
 
   <p class="lead"><b>מעיין</b> היא אפליקציה חינמית שמלווה את האישה יום אחר יום בשמירת טהרת המשפחה: רישום, חישוב המועדים לפי מנהגה, ותזכורת בזמן הנכון. היא פועלת <b>בלי אינטרנט כלל</b>, והיומן נשאר רק במכשיר של האישה. היא נבנתה כדי שכל בית יוכל לשמור על ההלכה בדיוק ובקלות, <b>ואינה באה במקום מורה ההוראה, אלא מפנה אליו.</b></p>
@@ -230,15 +233,15 @@ h2::after{content:"";flex:1;height:.3mm;background:linear-gradient(to left,var(-
           <tr><td>התקנה במחשב, בלי אינטרנט</td><td>${link(SITE + "download/Maayan-Setup.exe")}</td></tr>
           <tr><td>מדיניות הפרטיות</td><td>${link(SITE + "privacy.html")}</td></tr>
         </table>
-        <p class="note">אפשר להתחיל ב״יומן לדוגמה״, בלי להזין דבר. ב-Google Play האפליקציה בבדיקה סגורה, וב-App Store בהכנה. המפרט ההלכתי המלא יימסר ברצון לכל מי שהרב יורה לבדוק.</p>
+        <p class="note">אפשר להתחיל ב״יומן לדוגמה״, בלי להזין דבר. ב-Google Play האפליקציה בבדיקה סגורה, וב-App Store בהכנה. המפרט ההלכתי המלא יימסר ברצון לכל רב שיבקש לבדוק.</p>
       </div>
       <a class="qr" href="${SITE}">${fs.readFileSync(path.join(DIR, "qr.svg"), "utf8")}לסריקה:<br>האפליקציה</a>
     </div>
   </div>
 
   <div class="ask">
-    <p>מעיין טרם קיבלה הסכמה, ולפני שתופץ ברבים חשוב לנו שתעבור תחת עיני גדולי ההוראה. <b>נודה מאוד לרב אם יואיל לעיין בה, להעיר ולתקן, ואם תימצא ראויה, לתת לה את הסכמתו, לזיכוי הרבים.</b></p>
-    <div class="sig"><b>בכבוד רב ובתודה</b>natan.taieb@gmail.com</div>
+    <p>מעיין היא כלי עזר לרישום ולתכנון, ואינה באה במקום מורה הוראה. <b>היא חינמית, ונבנתה לזיכוי הרבים: שכל בית יוכל לשמור על טהרת המשפחה בדיוק, בקלות ובפרטיות.</b></p>
+    <div class="sig"><b>${SIGN[0]}</b>${SIGN.slice(1).join("<br>")}</div>
   </div>
   <div class="foot"><span>מעיין · יומן טהרת המשפחה</span><span>2 / 2</span></div>
 </section>
@@ -262,11 +265,11 @@ h2::after{content:"";flex:1;height:.3mm;background:linear-gradient(to left,var(-
   }));
   console.log("fit:", JSON.stringify(over));
   if (over.some(o => o.scroll > 1 || o.gapToFootPx < 4)) console.warn("אזהרה: תוכן גולש מהעמוד");
-  await page.pdf({ path: path.join(DIR, "maayan-larav.pdf"), format: "A4", printBackground: true, margin: { top: 0, right: 0, bottom: 0, left: 0 } });
+  await page.pdf({ path: OUT_PDF, format: "A4", printBackground: true, margin: { top: 0, right: 0, bottom: 0, left: 0 } });
   if (process.argv.includes("--png")) {
     const pages = await page.$$(".page");
     for (let i = 0; i < pages.length; i++) await pages[i].screenshot({ path: path.join(process.argv[process.argv.indexOf("--png") + 1] || DIR, `preview-${i + 1}.png`) });
   }
   await browser.close();
-  console.log("ok", path.join(DIR, "maayan-larav.pdf"));
+  console.log("ok", OUT_PDF);
 })().catch(e => { console.error(e); process.exit(1); });
