@@ -47,7 +47,7 @@ const shots = [
   ["today", "מסך ״היום״", "איפה היא עומדת, ומה הצעד הבא"],
   ["calendar", "לוח עברי", "כל המחזור בתמונה אחת"],
   ["method", "״המנהג שלי״", "נבחר בכניסה הראשונה"],
-  ["ask", "״יש לשאול רב״", "אינה מכריעה בספק"],
+  ["dates", "מועדים ותזכורות", "כל מועד, עם השעה שלו"],
 ];
 
 const caution = [
@@ -227,7 +227,6 @@ h2::after{content:"";flex:1;height:.3mm;background:linear-gradient(to left,var(-
         <table>
           <tr><td>האפליקציה, בכל טלפון ומחשב</td><td>${link(SITE)}</td></tr>
           <tr><td>סיכום לרב (7 עמודים)</td><td>${link(SITE + "docs/halacha/summary.pdf")}</td></tr>
-          <tr><td>שאלות לרב (7 עמודים)</td><td>${link(SITE + "docs/halacha/questions.pdf")}</td></tr>
           <tr><td>המפרט ההלכתי המלא</td><td>${link(SITE + "docs/halacha/halacha.pdf")}</td></tr>
           <tr><td>התקנה באנדרואיד</td><td>${link("https://github.com/nrt613/maayan/releases/latest")}</td></tr>
           <tr><td>התקנה במחשב, בלי אינטרנט</td><td>${link(SITE + "download/Maayan-Setup.exe")}</td></tr>
