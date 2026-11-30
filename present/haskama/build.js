@@ -35,11 +35,11 @@ const need = [
 ];
 
 const steps = [
-  ["nid", "ראייה", "רישום בשתי לחיצות. השעה קובעת את העונה."],
-  ["nid", "ימי המתנה", "המועד המוקדם להפסק, לפי המנהג."],
+  ["nid", "ראייה", "האישה רושמת, והשעה קובעת אם העונה יום או לילה."],
+  ["nid", "ימי המתנה", "היום המוקדם להפסק, ארבעה או חמישה ימים לפי המנהג."],
   ["cln", "הפסק טהרה", "תזכורת לפני השקיעה. מעיין אינה רושמת הפסק מעצמה."],
   ["cln", "שבעה נקיים", "״יום 5 מתוך 7״, ובדיקת בוקר וערב בכל יום."],
-  ["mik", "ליל טבילה", "המועד, בצאת הכוכבים, ורשימת הכנות."],
+  ["mik", "ליל טבילה", "המועד, בצאת הכוכבים, ורשימת הכנות לטבילה."],
   ["sep", "עונות פרישה", "עונה בינונית, עונת החודש, הפלגה ואור זרוע, לפי המנהג."],
 ];
 
@@ -59,10 +59,10 @@ const caution = [
 
 const plus = [
   ["offline", "בלי אינטרנט כלל", "אינה מתחברת לרשת; באנדרואיד אין לה אפילו הרשאת אינטרנט. יש גם גרסה למחשב, בלי אינטרנט."],
-  ["phone", "היומן נשאר במכשיר בלבד", "בלי הרשמה, בלי חשבון ובלי שרת. אף אחד, גם לא אנחנו, אינו יכול לראות את הרישומים."],
-  ["book", "לפי המנהג של כל בית", "ספרדי (הרב עובדיה יוסף או בן איש חי), אשכנזי (רגיל או כרתי ופלתי) וחב״ד."],
+  ["phone", "היומן נשאר במכשיר בלבד", "בלי הרשמה, בלי חשבון ובלי שרת. אף אחד, גם לא מפתחי האפליקציה, אינו יכול לראות את הרישומים."],
+  ["book", "לפי המנהג של כל בית", "ספרדי (מרן הרב עובדיה יוסף זצ״ל או הבן איש חי), אשכנזי (רגיל או כרתי ופלתי) וחב״ד."],
   ["bell", "תזכורת לפני הזמן, לא אחריו", "לפי השקיעה וצאת הכוכבים במקומה: הפסק ובדיקת ערב שעה לפני השקיעה, עונת לילה לפני השקיעה."],
-  ["hide", "צניעות ודיסקרטיות", "נוסח התזכורת הוא ״תזכורת אישית״ בלבד. נעילה בקוד או בטביעת אצבע, וכפתור להסתרת היומן."],
+  ["hide", "צניעות ופרטיות", "נוסח התזכורת הוא ״תזכורת אישית״ בלבד. נעילה בקוד או בטביעת אצבע, וכפתור להסתרת היומן."],
   ["search", "שקיפות", "ליד כל מועד כתוב הכלל שעליו הוא נשען, כך שהאישה ומורה ההוראה יודעים מניין הוא בא."],
   ["heart", "חינם, ובלי פרסומות", "בלי תשלום, בלי רכישות ובלי שום פרסומת. אין במסך דבר מלבד היומן."],
   ["globe", "ארבע שפות", "עברית, אנגלית, צרפתית וספרדית, לקהילות בארץ ובתפוצות."],
@@ -108,7 +108,7 @@ h2::after{content:"";flex:1;height:.3mm;background:linear-gradient(to left,var(-
 .mast .to b{display:block;font-family:"Frank",serif;font-size:11.5pt;color:var(--plum);font-weight:700}
 .lead{font-size:11.6pt;line-height:1.6;padding:3.6mm 5mm;background:var(--soft);border-radius:3mm;border-inline-start:1.1mm solid var(--accent)}
 .sec{margin-top:5.2mm}
-.p2 .sec{margin-top:4mm}
+.p2 .sec{margin-top:4.6mm}
 .p2 h2{margin-bottom:2.2mm;font-size:15.5pt}
 
 .need{display:grid;grid-template-columns:repeat(3,1fr);gap:3.5mm}
@@ -133,9 +133,9 @@ h2::after{content:"";flex:1;height:.3mm;background:linear-gradient(to left,var(-
 
 /* עמוד 2 */
 .caution{background:linear-gradient(135deg,#8e2452,#5a1638);color:#fff;border-radius:4mm;padding:4mm 6mm 4.4mm;margin-top:1mm}
-.caution h3{font-family:"Frank",serif;font-size:16pt;font-weight:700;margin:0 0 2.4mm;display:flex;align-items:center;gap:2.6mm}
+.caution h3{font-family:"Frank",serif;font-size:16pt;font-weight:700;margin:0 0 2.2mm;display:flex;align-items:center;gap:2.6mm}
 .caution h3 svg{width:6.4mm;height:6.4mm;color:#f3d9a4}
-.caution .why{font-size:9.8pt;opacity:.86;margin-bottom:3mm}
+.caution .why{font-size:9.8pt;opacity:.86;margin-bottom:2.6mm}
 .caution ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:2mm 7mm}
 .caution li{position:relative;padding-inline-start:5.4mm;font-size:9.5pt;line-height:1.45}
 .caution li svg{position:absolute;right:0;top:.9mm;width:3.6mm;height:3.6mm;color:#f3d9a4;stroke-width:3}
@@ -148,7 +148,7 @@ h2::after{content:"";flex:1;height:.3mm;background:linear-gradient(to left,var(-
 .plus b{display:block;font-size:10.8pt;color:var(--plum);line-height:1.3}
 .plus span{display:block;font-size:9pt;color:var(--muted);line-height:1.4;margin-top:.3mm}
 
-.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;text-align:center}
+.nums{display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:4mm;text-align:center}
 .nums div{padding:0 3mm;border-inline-start:.25mm solid var(--line);display:flex;align-items:center;gap:3mm;text-align:start}
 .nums div:first-child{border:0}
 .nums b{display:block;font-family:"Frank",serif;font-weight:700;font-size:17pt;line-height:1.1;color:var(--accent);white-space:nowrap}
@@ -156,15 +156,15 @@ h2::after{content:"";flex:1;height:.3mm;background:linear-gradient(to left,var(-
 
 .links{display:grid;grid-template-columns:1fr 24mm;gap:6mm;align-items:center;background:var(--surface);border:.25mm solid var(--line);border-radius:3mm;padding:2.8mm 5mm}
 .links table{border-collapse:collapse;width:100%}
-.links td{padding:.45mm 0;font-size:9.2pt;vertical-align:baseline}
+.links td{padding:.6mm 0;font-size:9.2pt;vertical-align:baseline}
 .links td:first-child{color:var(--ink);font-weight:500;white-space:nowrap;padding-inline-end:4mm}
 .links td:last-child{text-align:left;font-size:8.6pt}
 .links .note{font-size:8.2pt;color:var(--faint);margin-top:1.4mm}
 .qr{text-align:center;font-size:7.6pt;color:var(--muted);line-height:1.35}
 .qr svg,.qr img{width:22mm;height:22mm;display:block;margin:0 auto 1.2mm}
 
-.ask{margin-top:auto;padding-top:3.5mm;display:grid;grid-template-columns:1fr auto;gap:8mm;align-items:end}
-.ask p{font-size:10.6pt;line-height:1.55}
+.ask{margin-top:4.5mm;display:grid;grid-template-columns:1fr auto;gap:8mm;align-items:center;border:.4mm solid var(--gold);border-radius:3mm;padding:4.2mm 6mm;background:#fffdf7}
+.ask p{font-size:11pt;line-height:1.6}
 .ask .sig{text-align:left;font-size:9pt;color:var(--muted);line-height:1.6;white-space:nowrap}
 .ask .sig b{font-family:"Frank",serif;font-size:12pt;color:var(--plum);display:block}
 </style>
@@ -182,7 +182,7 @@ h2::after{content:"";flex:1;height:.3mm;background:linear-gradient(to left,var(-
     <div class="to"><b>מוגש לעיון הרב ולהסכמתו</b>כסלו תשפ״ז</div>
   </header>
 
-  <p class="lead"><b>מעיין</b> היא אפליקציה חינמית שמלווה את האישה יום אחר יום בשמירת טהרת המשפחה: רישום, חישוב המועדים לפי מנהגה, ותזכורת בזמן הנכון. היא נבנתה כדי שכל בית יוכל לשמור על ההלכה בדיוק ובקלות, <b>ואינה באה במקום מורה ההוראה, אלא מפנה אליו.</b></p>
+  <p class="lead"><b>מעיין</b> היא אפליקציה חינמית שמלווה את האישה יום אחר יום בשמירת טהרת המשפחה: רישום, חישוב המועדים לפי מנהגה, ותזכורת בזמן הנכון. היא פועלת <b>בלי אינטרנט כלל</b>, והיומן נשאר רק במכשיר של האישה. היא נבנתה כדי שכל בית יוכל לשמור על ההלכה בדיוק ובקלות, <b>ואינה באה במקום מורה ההוראה, אלא מפנה אליו.</b></p>
 
   <div class="sec">
     <h2>הצורך</h2>
@@ -214,9 +214,9 @@ h2::after{content:"";flex:1;height:.3mm;background:linear-gradient(to left,var(-
   <div class="sec">
     <h2>דיוק שנבדק</h2>
     <div class="nums">
-      <div><b>146</b><span>בדיקות אוטומטיות למנוע החישוב, לפני כל עדכון</span></div>
-      <div><b>181,229</b><span>השוואות של הלוח וזמני השמש מול חישוב חיצוני, בלי כישלון</span></div>
-      <div><b>99</b><span>עמודי מפרט הלכתי מלא, פתוח לבדיקת תלמידי חכמים</span></div>
+      <div><b>146</b><span>מקרים שבהם החישוב נבדק מחדש לפני כל עדכון</span></div>
+      <div><b>181,229</b><span>השוואות של הלוח וזמני השמש מול חישוב עצמאי, בלי כישלון</span></div>
+      <div><b>99</b><span>עמודי מפרט: כל כלל, לפי כל מנהג, לבדיקת תלמידי חכמים</span></div>
     </div>
   </div>
 
@@ -225,20 +225,19 @@ h2::after{content:"";flex:1;height:.3mm;background:linear-gradient(to left,var(-
     <div class="links">
       <div>
         <table>
-          <tr><td>האפליקציה, בכל טלפון ומחשב</td><td>${link(SITE)}</td></tr>
-          <tr><td>סיכום לרב (7 עמודים)</td><td>${link(SITE + "docs/halacha/summary.pdf")}</td></tr>
-          <tr><td>המפרט ההלכתי המלא</td><td>${link(SITE + "docs/halacha/halacha.pdf")}</td></tr>
+          <tr><td>לניסיון מיידי, בכל טלפון ומחשב</td><td>${link(SITE)}</td></tr>
           <tr><td>התקנה באנדרואיד</td><td>${link("https://github.com/nrt613/maayan/releases/latest")}</td></tr>
           <tr><td>התקנה במחשב, בלי אינטרנט</td><td>${link(SITE + "download/Maayan-Setup.exe")}</td></tr>
+          <tr><td>מדיניות הפרטיות</td><td>${link(SITE + "privacy.html")}</td></tr>
         </table>
-        <p class="note">אפשר להתחיל ב״יומן לדוגמה״, בלי להזין דבר. ב-Google Play: בבדיקה סגורה. ב-App Store: בהכנה.</p>
+        <p class="note">אפשר להתחיל ב״יומן לדוגמה״, בלי להזין דבר. ב-Google Play האפליקציה בבדיקה סגורה, וב-App Store בהכנה. המפרט ההלכתי המלא יימסר ברצון לכל מי שהרב יורה לבדוק.</p>
       </div>
       <a class="qr" href="${SITE}">${fs.readFileSync(path.join(DIR, "qr.svg"), "utf8")}לסריקה:<br>האפליקציה</a>
     </div>
   </div>
 
   <div class="ask">
-    <p>מעיין טרם קיבלה הסכמה, ולפני שתופץ ברבים חשוב לנו שתעבור תחת עיני גדולי ההוראה. <b>נודה מאוד לרב אם יואיל לעיין בה, להעיר ולתקן, ואם תימצא ראויה, לתת לה את הסכמתו, לתועלת הרבים.</b></p>
+    <p>מעיין טרם קיבלה הסכמה, ולפני שתופץ ברבים חשוב לנו שתעבור תחת עיני גדולי ההוראה. <b>נודה מאוד לרב אם יואיל לעיין בה, להעיר ולתקן, ואם תימצא ראויה, לתת לה את הסכמתו, לזיכוי הרבים.</b></p>
     <div class="sig"><b>בכבוד רב ובתודה</b>natan.taieb@gmail.com</div>
   </div>
   <div class="foot"><span>מעיין · יומן טהרת המשפחה</span><span>2 / 2</span></div>
