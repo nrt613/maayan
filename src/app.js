@@ -884,17 +884,24 @@
   /** למה הפסק שנרשם לא מתחיל ספירה, כשורות הסבר (HTML מוכן). אותו נוסח בטופס, לפני שמירה, ובחלון שאחריה. */
   function hefIssueLines(f, r) {
     const out = [];
+    if (r.codes.includes("near")) out.push(esc("ההפסק נרשם סמוך מאוד לשקיעה, ולא סומן שנעשה לפני השקיעה, ולכן הספירה לא מתחילה."));
     if (r.codes.includes("late")) {
-      let when = "";
-      try { const s = M.stamp(f); if (f.time >= "12:00" && s.sun.sunset) when = timeInZone(s.sun.sunset, M.city(f.cityId).tz); } catch { /* בלי שעה */ }
-      out.push(esc(when ? `שעת ההפסק היא אחרי השקיעה (השקיעה: ${when}), ולכן הספירה לא מתחילה. אם ההפסק נעשה לפני השקיעה, תקני את השעה.` : "שעת ההפסק היא בלילה, ולכן הספירה לא מתחילה. אם ההפסק נעשה לפני השקיעה, תקני את השעה."));
+      const when = f.time >= "12:00" ? sunsetOf(f) : "";
+      out.push(esc(when ? `שעת ההפסק היא אחרי השקיעה (השקיעה: ${when}), ולכן הספירה לא מתחילה. אם ההפסק נעשה לפני השקיעה, תקני את השעה.` : "שעת ההפסק היא בלילה, ולכן הספירה לא מתחילה. אם ההפסק נעשה לפני השקיעה, תקני את השעה."));
     }
     if (r.codes.includes("no-flow")) out.push(esc("לא נרשמה תחילת וסת לפני ההפסק, ולכן אין ממה לחשב. קודם רושמים את תחילת הווסת."));
     if (r.codes.includes("early")) out.push(r.earliest ? `${esc("ההפסק נרשם לפני סוף ימי ההמתנה, ולכן הספירה לא מתחילה. ההפסק המוקדם:")} <span class="hebdate">${esc(hebrew(r.earliest))}</span>` : esc("לא ניתן לקבוע את המועד המוקדם להפסק, ולכן הספירה לא מתחילה. כדאי לבדוק את רישום תחילת הווסת."));
     return out;
   }
+  function sunsetOf(f) { try { const s = M.stamp(f); return s.sun.sunset ? timeInZone(s.sun.sunset, M.city(f.cityId).tz) : ""; } catch { return ""; } }
   const hefBoxes = lines => lines.map(t => `<div class="warn-box">${I("info", 16)}<p>${t}</p></div>`).join("");
-  function hefHint(f) { return f.type === "hefsek" ? hefBoxes(hefIssueLines(f, M.hefsekIssues(state(), f, now()))) : ""; }
+  /** בטופס: בשלוש הדקות שלפני השקיעה שואלים אם ההפסק נעשה לפני השקיעה (הוראה, כסלו תשפ״ז), ומתחת ההסברים האחרים */
+  function hefHint(f) {
+    if (f.type !== "hefsek") return "";
+    const r = M.hefsekIssues(state(), f, now());
+    const ask = r.near ? `<label class="toggle wake" for="e-bss"><span><strong>ההפסק נעשה לפני השקיעה</strong><small>${esc(`השעה שנרשמה סמוכה מאוד לשקיעה (השקיעה: ${sunsetOf(f)}). מסמנים אם ההפסק נעשה לפני השקיעה.`)}</small></span><input id="e-bss" name="beforeSunset" type="checkbox"${f.beforeSunset ? " checked" : ""}></label>` : "";
+    return ask + hefBoxes(hefIssueLines(f, { ...r, codes: r.codes.filter(c => c !== "near") }));
+  }
   function refreshHefHint() { const box = $("#e-hef"); if (!box) return; box.innerHTML = hefHint(readEventForm()); L.dom(box); }
   function openEvent(opts = {}) {
     const st = state(), ctx = currentContext(st, now());
@@ -911,6 +918,7 @@
     f.result = fd.has("result") ? String(fd.get("result")) : f.result;
     f.onah = fd.has("onah") ? String(fd.get("onah")) || undefined : f.onah;
     if ($("#e-wake")) f.foundOnWaking = fd.has("foundOnWaking");
+    if ($("#e-bss")) f.beforeSunset = fd.has("beforeSunset");
     return f;
   }
   function textModal(title, intro, text, file) { app.modal = { kind: "text", title, intro, text, file }; renderModal(); }
@@ -1064,7 +1072,7 @@
     else if (t.id === "filter") { app.filter = t.value; render(); }
     else if (t.id === "e-type") { app.modal.form = readEventForm(); renderModal(); $("#e-type")?.focus(); }
     else if (t.id === "e-date") { const h = $("#e-heb"); if (h) h.textContent = M.validISO(t.value) ? L.t(`${hebrew(t.value)} · עד השקיעה`) : ""; refreshHefHint(); }
-    else if (t.form?.id === "event-form" && ["e-time", "e-city", "e-result", "e-auth"].includes(t.id)) refreshHefHint();
+    else if (t.form?.id === "event-form" && ["e-time", "e-city", "e-result", "e-auth", "e-bss"].includes(t.id)) refreshHefHint();
     else if (t.id === "lk-on") { const on = t.checked; t.checked = !on; app.modal = { kind: on ? "pin-set" : "pin-off", change: false, error: "" }; renderModal(); }
     else if (t.id === "lk-after") { saveLockCfg({ after: Number(t.value) || 0 }); toast("נשמר במכשיר"); }
     else if (t.id === "lk-secure") { saveLockCfg({ secure: t.checked }); syncSecure(); toast("נשמר במכשיר"); }
@@ -1101,6 +1109,8 @@
       const ev = readEventForm();
       if (ev.type !== "manual") delete ev.onah;
       if (ev.type === "flow") ev.foundOnWaking = !!ev.foundOnWaking; else delete ev.foundOnWaking;
+      // ״נעשה לפני השקיעה״ נשמר רק בהפסק בשלוש הדקות שלפני השקיעה, ורק כשסומן
+      if (!(ev.type === "hefsek" && ev.beforeSunset === true && M.hefsekIssues(st, ev, now()).near)) delete ev.beforeSunset;
       if (!["hefsek", "bedikah", "question"].includes(ev.type)) ev.result = "clear";
       try {
         commit({ ...st, events: [...st.events.filter(x => x.id !== ev.id), ev] });
