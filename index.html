@@ -1109,6 +1109,21 @@ const Maayan = (() => {
     else if (prev) { twilight = dusk(prev); if (twilight || near(prev.sunset)) alt = mk(abs - 1, "day"); }
     return { abs, onah: night ? "night" : "day", ordinal: 2 * abs + (night ? 0 : 1), instant, hebrewDate: new HDate(abs).renderGematriya(), uncertain: !!alt, alt, twilight, sun: s };
   }
+  /** מה מונע מהפסק שנרשם להתחיל ספירה: אחרי השקיעה (late), בלי תחילת וסת לפניו (no-flow), או לפני סוף ההמתנה (early).
+   *  משתמש במנוע עצמו ולא בכלל משלו, כדי שההסבר בטופס יהיה תמיד זהה לסימון שהמנוע יוצר. הוראה אישית מסירה את שני האחרונים. */
+  function hefsekIssues(state, ev, now = new Date()) {
+    const none = { codes: [], earliest: undefined };
+    if (!ev || ev.type !== "hefsek" || ev.result !== "clear" || !validISO(ev.date) || !/^\d\d:\d\d$/.test(ev.time || "")) return none;
+    let r;
+    try { r = calculate({ ...state, events: [...state.events.filter(x => x.id !== ev.id), ev] }, now); } catch { return none; }
+    const has = k => r.reviews.some(x => x.id === `hefsek-${k}-${ev.id}`);
+    const codes = ["late", "no-flow", "early"].filter(has);
+    // הסימון ״אחרי השקיעה״ מקדים את ״חסר בסיס״ במנוע; כאן מדווחים על שניהם כדי שלא יתגלו בזה אחר זה
+    const base = state.events.some(x => x.id !== ev.id && (x.type === "flow" || x.type === "restart") && x.date <= ev.date);
+    if (codes.includes("late") && !base && !codes.includes("no-flow")) codes.push("no-flow");
+    const documented = !!(ev.authorityNote && ev.authorityNote.trim());
+    return { codes: documented ? codes.filter(c => c === "late") : codes, earliest: r.earliestHefsek };
+  }
   function onahWindow(abs, onah, c, degrees = 8.5) {
     const date = fromAbs(abs), s = sun(date, c, degrees), prior = sun(addDays(date, -1), c, degrees);
     return { start: onah === "day" ? s.sunrise : prior.sunset, end: onah === "day" ? s.sunset : s.sunrise, date: onah === "day" ? date : addDays(date, -1) };
@@ -1760,7 +1775,7 @@ const Maayan = (() => {
   return {
     setLang, getLang, LOCALES, HDate, isLeapYear, daysInMonth, monthsInYear, gematriya, hebrew2abs, abs2hebrew,
     CITIES, city, setPlaces, EVENT_TYPES, EVENT_NAMES, CHECKLIST, SETTING_DEFAULTS, SETTING_LABELS, RESULT_NAMES, uuid, validISO, parseState, safeParse, emptyState, ValidationError,
-    fromISO, toISO, addDays, hd, fromAbs, hebrew, dayNumber, isoAbs, civilLabel, dateInZone, timeInZone, localInstant, sun, atLocation, stamp, onahWindow, today, currentContext,
+    fromISO, toISO, addDays, hd, fromAbs, hebrew, dayNumber, isoAbs, civilLabel, dateInZone, timeInZone, localInstant, sun, atLocation, stamp, onahWindow, hefsekIssues, today, currentContext,
     ENGINE_VERSION, newDiary, SOURCES, CITES, cite, citeUrl, citeText, calculate, sorted, METHOD_PRESETS, METHOD_FAMILIES, methodFamily, presetDiff, applyPreset, nightfallLabel,
     encryptBackup, decryptBackup, calendarExport, reportExport, settingsSummary, eventLine, planLine, demoState,
   };
@@ -2924,6 +2939,15 @@ const MaayanDict = (() => {
     ["לפי הבחירה בהגדרות, בחודש הזה אין עונת חודש.", "As chosen in Settings, there is no monthly onah this month.", "Selon le choix dans les réglages, il n'y a pas de onah du mois ce mois-ci.", "Según lo elegido en Ajustes, este mes no hay oná del mes."],
     ["ייתכן שזו וסת קבועה. יש לשאול רב; בינתיים מעיין ממשיכה לחשב כרגיל.", "This may be a fixed cycle. Ask a rabbi; meanwhile Maayan keeps calculating as usual.", "Il s'agit peut-être d'un cycle fixe. Demandez à un rav ; en attendant, Maayan continue de calculer normalement.", "Puede que sea un ciclo fijo. Consulte a un rabino; mientras tanto Maayan sigue calculando como siempre."],
     ["מעיין אינה משנה את הספירה בעצמה. יש לשאול רב, ואם הורה לחדש את הספירה — לרשום ״חידוש ספירה לפי הוראה״.", "Maayan does not change the count by itself. Ask a rabbi, and if he instructs you to restart the count, record \"Restart count per ruling\".", "Maayan ne modifie pas le décompte d'elle-même. Demandez à un rav et, s'il indique de recommencer le décompte, notez « Reprise du décompte sur instruction ».", "Maayan no cambia la cuenta por sí sola. Consulte a un rabino y, si indica reiniciar la cuenta, registre «Reinicio del conteo según indicación»."],
+    // הסבר מיידי להפסק שאינו פותח ספירה
+    ["שעת ההפסק סמוכה לשקיעה או אחריה (השקיעה: {n}), ולכן הספירה לא מתחילה. אם ההפסק נעשה לפני השקיעה, תקני את השעה.", "The hefsek time is near or after sunset (sunset: {n}), so the count does not start. If the hefsek was done before sunset, correct the time.", "L'heure du hefsek est proche du coucher du soleil ou après (coucher : {n}), donc le compte ne commence pas. Si le hefsek a été fait avant le coucher du soleil, corrigez l'heure.", "La hora del hefsek es cercana a la puesta del sol o posterior (puesta del sol: {n}), por lo que el conteo no comienza. Si el hefsek se hizo antes de la puesta del sol, corrija la hora."],
+    ["שעת ההפסק היא בלילה, ולכן הספירה לא מתחילה. אם ההפסק נעשה לפני השקיעה, תקני את השעה.", "The hefsek time is at night, so the count does not start. If the hefsek was done before sunset, correct the time.", "L'heure du hefsek est la nuit, donc le compte ne commence pas. Si le hefsek a été fait avant le coucher du soleil, corrigez l'heure.", "La hora del hefsek es de noche, por lo que el conteo no comienza. Si el hefsek se hizo antes de la puesta del sol, corrija la hora."],
+    ["לא נרשמה תחילת וסת לפני ההפסק, ולכן אין ממה לחשב. קודם רושמים את תחילת הווסת.", "No period start was recorded before the hefsek, so there is nothing to calculate from. Record the period start first.", "Aucun début de règles n'a été noté avant le hefsek, donc il n'y a rien à calculer. Il faut d'abord noter le début des règles.", "No se registró el inicio del período antes del hefsek, por lo que no hay base para calcular. Primero hay que registrar el inicio del período."],
+    ["ההפסק נרשם לפני סוף ימי ההמתנה, ולכן הספירה לא מתחילה. ההפסק המוקדם:", "The hefsek was recorded before the waiting days ended, so the count does not start. Earliest hefsek:", "Le hefsek est noté avant la fin des jours d'attente, donc le compte ne commence pas. Hefsek le plus tôt :", "El hefsek se registró antes de terminar los días de espera, por lo que el conteo no comienza. Hefsek más temprano:"],
+    ["לא ניתן לקבוע את המועד המוקדם להפסק, ולכן הספירה לא מתחילה. כדאי לבדוק את רישום תחילת הווסת.", "The earliest date for the hefsek cannot be determined, so the count does not start. Check the period start entry.", "La date la plus tôt pour le hefsek ne peut pas être déterminée, donc le compte ne commence pas. Vérifiez la saisie du début des règles.", "No se puede determinar la fecha más temprana para el hefsek, por lo que el conteo no comienza. Revise el registro del inicio del período."],
+    ["ההפסק נשמר, אבל הספירה עוד לא התחילה", "The hefsek was saved, but the count has not started yet", "Le hefsek est enregistré, mais le compte n'a pas encore commencé", "El hefsek se guardó, pero el conteo aún no comenzó"],
+    ["הוספת תחילת וסת", "Add period start", "Ajouter le début des règles", "Agregar inicio del período"],
+    ["תיקון ההפסק", "Fix the hefsek", "Corriger le hefsek", "Corregir el hefsek"],
   ];
   const d = {};
   for (const [he, en, fr, es] of R) d[he] = { en, fr, es };
@@ -2957,6 +2981,30 @@ const MaayanTests = (M) => {
     a.ok(!r.plans.some(p => p.kind === "bedikah" || p.kind === "mikvah"), "אין בדיקות או טבילה בלי הפסק");
     const h = r.plans.find(p => p.kind === "hefsek"); a.ok(h, "יש תזכורת להפסק");
     a.equal(h.date, toISO(new HDate(14, 1, 5785).greg()), "התזכורת עוברת ליום הנוכחי ולא נשארת ביום החמישי");
+  });
+  // מה שמונע מהפסק שנרשם להתחיל ספירה, כדי להסביר לפני השמירה ואחריה (hefsekIssues משתמש במנוע עצמו)
+  const issues = (events, ev) => { const st = emptyState(); st.events = events; return M.hefsekIssues(st, ev, NOW); };
+  test("הפסק טהרה", "הפסק אחרי השקיעה מזוהה כ״late״, ולפני השקיעה אין סימון", () => {
+    const flow = event("flow", N(1), "10:00");
+    a.deepEqual(issues([flow], event("hefsek", N(5), "20:30")).codes, ["late"]);
+    a.deepEqual(issues([flow], event("hefsek", N(5), "15:50")).codes, []);
+  });
+  test("הפסק טהרה", "הפסק בלי תחילת וסת מזוהה כ״no-flow״, גם כשהשעה אחרי השקיעה", () => {
+    a.deepEqual(issues([], event("hefsek", N(5), "15:50")).codes, ["no-flow"]);
+    a.deepEqual(issues([], event("hefsek", N(5), "20:30")).codes, ["late", "no-flow"]);
+  });
+  test("הפסק טהרה", "הפסק לפני סוף ההמתנה מזוהה כ״early״ ומחזיר את ההפסק המוקדם", () => {
+    const r = issues([event("flow", N(1), "10:00")], event("hefsek", N(3), "15:50"));
+    a.deepEqual(r.codes, ["early"]); a.equal(r.earliest, N(5));
+  });
+  test("הפסק טהרה", "הוראה אישית מסירה את הסימון על חסר בסיס והפסק מוקדם", () => {
+    a.deepEqual(issues([event("flow", N(1), "10:00")], event("hefsek", N(3), "15:50", { authorityNote: "הרב הורה" })).codes, []);
+    a.deepEqual(issues([], event("hefsek", N(5), "15:50", { authorityNote: "הרב הורה" })).codes, []);
+  });
+  test("הפסק טהרה", "רישום שאינו הפסק נקי, או שעה שגויה, אינו מסומן", () => {
+    a.deepEqual(issues([], event("bedikah", N(5), "20:30")).codes, []);
+    a.deepEqual(issues([], event("hefsek", N(5), "20:30", { result: "bleeding" })).codes, []);
+    a.deepEqual(issues([], event("hefsek", N(5), "")).codes, []);
   });
   test("הפסק טהרה", "הפסק שנרשם כלא נקי אינו פותח שבעה נקיים", () => {
     const now = new Date(new HDate(8, 1, 5785).greg().toISOString().slice(0, 10) + "T09:00:00Z");
@@ -4664,6 +4712,7 @@ if (typeof module !== "undefined") module.exports = MaayanWidget;
         <label class="field" for="e-city">מקום<select id="e-city" name="cityId">${placeOptions(state(), f.cityId)}</select></label>
         ${f.type === "manual" ? `<label class="field" for="e-onah">עונה<select id="e-onah" name="onah" required><option value="" ${f.onah ? "" : "selected"} disabled>בחירה</option><option value="day"${f.onah === "day" ? " selected" : ""}>יום · מהזריחה עד השקיעה</option><option value="night"${f.onah === "night" ? " selected" : ""}>לילה · מהשקיעה הקודמת עד הזריחה</option></select></label>` : ""}
         ${needsResult ? `<label class="field" for="e-result">תוצאה<select id="e-result" name="result"><option value="clear"${f.result === "clear" ? " selected" : ""}>נקייה</option><option value="uncertain"${f.result === "uncertain" ? " selected" : ""}>ממתינה לבירור</option><option value="bleeding"${f.result === "bleeding" ? " selected" : ""}>לא נקייה</option></select></label>` : ""}
+        ${f.type === "hefsek" ? `<div id="e-hef" class="stack-s" aria-live="polite">${hefHint(f)}</div>` : ""}
         ${f.type === "flow" ? `<label class="toggle wake" for="e-wake"><span><strong>לא ידוע מתי התחיל (מצאתי בקימה או בבדיקה)</strong><small>לא חובה. מעיין תחשוש לשתי העונות של היום ותסמן ״יש לשאול רב״.</small></span><input id="e-wake" name="foundOnWaking" type="checkbox"${f.foundOnWaking ? " checked" : ""}></label>` : ""}
         <label class="field" for="e-note"><span>הערה <span class="opt">לא חובה</span></span><textarea id="e-note" name="note" rows="2" maxlength="2000">${esc(f.note)}</textarea></label>
         <details class="adv"${f.authorityNote ? " open" : ""}><summary>הוראה אישית שקיבלת${I("left", 14)}</summary><label class="field" for="e-auth">תיעוד ההוראה<textarea id="e-auth" name="authorityNote" rows="2" maxlength="1000" placeholder="מי הורה, מתי ומה נאמר">${esc(f.authorityNote)}</textarea></label></details>
@@ -4672,6 +4721,12 @@ if (typeof module !== "undefined") module.exports = MaayanWidget;
         ${m.confirmDelete ? `<div class="confirm"><p>למחוק את הרישום? כל המועדים יחושבו מחדש.</p><div class="row-btns"><button type="button" class="btn danger" data-act="delete-yes">מחיקה</button><button type="button" class="btn ghost" data-act="delete-no">ביטול</button></div></div>`
           : `<div class="m-actions"><button class="btn" type="submit">${I("check", 17)}שמירה</button><button type="button" class="btn ghost" data-act="close-modal">ביטול</button>${m.editing ? `<button type="button" class="icon-btn danger push" data-act="delete" aria-label="מחיקת רישום">${I("trash", 19)}</button>` : ""}</div>`}
       </form>`;
+    }
+    if (m.kind === "hefsek-after") {
+      const noFlow = m.issues.codes.includes("no-flow");
+      return `<div class="m-h"><h2 id="m-title">ההפסק נשמר, אבל הספירה עוד לא התחילה</h2>${close}</div>
+        <div class="stack-s">${hefBoxes(hefIssueLines(m.ev, m.issues))}</div>
+        <div class="m-actions">${noFlow ? `<button class="btn" data-act="hef-add-flow">${I("droplet", 17)}הוספת תחילת וסת</button>` : ""}<button class="btn${noFlow ? " ghost" : ""}" data-act="hef-fix">${I("pencil", 17)}תיקון ההפסק</button><button class="btn ghost" data-act="close-modal">לא עכשיו</button></div>`;
     }
     if (m.kind === "quick") {
       const ctxd = currentContext(state(), now()).date, d = m.date;
@@ -4746,12 +4801,28 @@ if (typeof module !== "undefined") module.exports = MaayanWidget;
     return "";
   }
   const QUICK_TYPES = [["flow", "droplet"], ["hefsek", "hefsek"], ["bedikah", "bedikah"], ["mikvah", "mikvah"]];
+  /** למה הפסק שנרשם לא מתחיל ספירה, כשורות הסבר (HTML מוכן). אותו נוסח בטופס, לפני שמירה, ובחלון שאחריה. */
+  function hefIssueLines(f, r) {
+    const out = [];
+    if (r.codes.includes("late")) {
+      let when = "";
+      try { const s = M.stamp(f); if (f.time >= "12:00" && s.sun.sunset) when = timeInZone(s.sun.sunset, M.city(f.cityId).tz); } catch { /* בלי שעה */ }
+      out.push(esc(when ? `שעת ההפסק סמוכה לשקיעה או אחריה (השקיעה: ${when}), ולכן הספירה לא מתחילה. אם ההפסק נעשה לפני השקיעה, תקני את השעה.` : "שעת ההפסק היא בלילה, ולכן הספירה לא מתחילה. אם ההפסק נעשה לפני השקיעה, תקני את השעה."));
+    }
+    if (r.codes.includes("no-flow")) out.push(esc("לא נרשמה תחילת וסת לפני ההפסק, ולכן אין ממה לחשב. קודם רושמים את תחילת הווסת."));
+    if (r.codes.includes("early")) out.push(r.earliest ? `${esc("ההפסק נרשם לפני סוף ימי ההמתנה, ולכן הספירה לא מתחילה. ההפסק המוקדם:")} <span class="hebdate">${esc(hebrew(r.earliest))}</span>` : esc("לא ניתן לקבוע את המועד המוקדם להפסק, ולכן הספירה לא מתחילה. כדאי לבדוק את רישום תחילת הווסת."));
+    return out;
+  }
+  const hefBoxes = lines => lines.map(t => `<div class="warn-box">${I("info", 16)}<p>${t}</p></div>`).join("");
+  function hefHint(f) { return f.type === "hefsek" ? hefBoxes(hefIssueLines(f, M.hefsekIssues(state(), f, now()))) : ""; }
+  function refreshHefHint() { const box = $("#e-hef"); if (!box) return; box.innerHTML = hefHint(readEventForm()); L.dom(box); }
   function openEvent(opts = {}) {
     const st = state(), ctx = currentContext(st, now());
     const date = opts.date || ctx.date, c = opts.date ? atLocation(st, date) : ctx.city;
     const form = opts.event ? { ...opts.event } : { id: M.uuid(), type: opts.type || (opts.date && opts.date > ctx.date ? "manual" : "flow"), date, time: timeInZone(now(), c.tz), cityId: c.id, result: "clear", note: "", authorityNote: "", createdAt: new Date().toISOString() };
     app.modal = { kind: "event", form, editing: !!opts.event, error: "", confirmDelete: false };
     if (opts.other) form.type = "note";
+    if (opts.blankDate) form.date = ""; // בלי ניחוש: האישה בוחרת את התאריך
     renderModal();
   }
   function readEventForm() {
@@ -4873,6 +4944,8 @@ if (typeof module !== "undefined") module.exports = MaayanWidget;
       case "start-personal": markSeen(); app.modal = needsMethod() ? onboardModal() : null; renderModal(); return go("today");
       case "start-demo": markSeen(); app.modal = null; Object.assign(app, { mode: "demo", sandbox: M.demoState(realNow()) }); return go("today");
       case "start-review": markSeen(); app.modal = null; return go("review");
+      case "hef-fix": return openEvent({ event: app.modal.ev });
+      case "hef-add-flow": return openEvent({ type: "flow", blankDate: true });
       case "delete": app.modal.form = readEventForm(); app.modal.confirmDelete = true; return renderModal();
       case "delete-no": app.modal.confirmDelete = false; return renderModal();
       case "delete-yes": try { const id = app.modal.form.id; app.modal = null; commitUndoable({ ...st, events: st.events.filter(x => x.id !== id) }, "הרישום נמחק"); } catch (err) { toast(err.message); } return;
@@ -4910,7 +4983,8 @@ if (typeof module !== "undefined") module.exports = MaayanWidget;
     else if (t.dataset.quickset) { const st = state(); try { commit({ ...st, settings: { ...st.settings, [t.dataset.quickset]: t.checked } }); } catch (err) { toast(err.message); } }
     else if (t.id === "filter") { app.filter = t.value; render(); }
     else if (t.id === "e-type") { app.modal.form = readEventForm(); renderModal(); $("#e-type")?.focus(); }
-    else if (t.id === "e-date") { const h = $("#e-heb"); if (h) h.textContent = M.validISO(t.value) ? L.t(`${hebrew(t.value)} · עד השקיעה`) : ""; }
+    else if (t.id === "e-date") { const h = $("#e-heb"); if (h) h.textContent = M.validISO(t.value) ? L.t(`${hebrew(t.value)} · עד השקיעה`) : ""; refreshHefHint(); }
+    else if (t.form?.id === "event-form" && ["e-time", "e-city", "e-result", "e-auth"].includes(t.id)) refreshHefHint();
     else if (t.id === "lk-on") { const on = t.checked; t.checked = !on; app.modal = { kind: on ? "pin-set" : "pin-off", change: false, error: "" }; renderModal(); }
     else if (t.id === "lk-after") { saveLockCfg({ after: Number(t.value) || 0 }); toast("נשמר במכשיר"); }
     else if (t.id === "lk-secure") { saveLockCfg({ secure: t.checked }); syncSecure(); toast("נשמר במכשיר"); }
@@ -4939,7 +5013,7 @@ if (typeof module !== "undefined") module.exports = MaayanWidget;
   }
   // פתיחה וסגירה של אזור שנשמר פתוח גם אחרי ציור מחדש (data-keep)
   document.addEventListener("toggle", e => { const k = e.target.dataset?.keep; if (k) { if (e.target.open) app.keep.add(k); else app.keep.delete(k); } }, true);
-  document.addEventListener("input", e => { if (e.target.id === "q") { app.query = e.target.value; render(); } });
+  document.addEventListener("input", e => { if (e.target.id === "q") { app.query = e.target.value; render(); } else if (["e-time", "e-date", "e-auth"].includes(e.target.id)) refreshHefHint(); });
   document.addEventListener("submit", async e => {
     e.preventDefault();
     const f = e.target, st = state();
@@ -4948,7 +5022,12 @@ if (typeof module !== "undefined") module.exports = MaayanWidget;
       if (ev.type !== "manual") delete ev.onah;
       if (ev.type === "flow") ev.foundOnWaking = !!ev.foundOnWaking; else delete ev.foundOnWaking;
       if (!["hefsek", "bedikah", "question"].includes(ev.type)) ev.result = "clear";
-      try { commit({ ...st, events: [...st.events.filter(x => x.id !== ev.id), ev] }); app.modal = null; renderModal(); }
+      try {
+        commit({ ...st, events: [...st.events.filter(x => x.id !== ev.id), ev] });
+        const issues = ev.type === "hefsek" ? M.hefsekIssues(state(), ev, now()) : { codes: [] };
+        if (issues.codes.length) { app.toast = ""; app.toastAction = null; renderToast(); } // ההודעה ״נשמר״ הייתה מכסה את הכפתור הראשון
+        app.modal = issues.codes.length ? { kind: "hefsek-after", ev, issues } : null; renderModal();
+      }
       catch (err) { app.modal.form = ev; app.modal.error = err.message; renderModal(); }
     } else if (f.id === "settings-form") { saveSettings(f); } else if (f.id === "trip-form") {
       const fd = new FormData(f);

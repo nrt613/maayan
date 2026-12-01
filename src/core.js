@@ -452,6 +452,21 @@ const Maayan = (() => {
     else if (prev) { twilight = dusk(prev); if (twilight || near(prev.sunset)) alt = mk(abs - 1, "day"); }
     return { abs, onah: night ? "night" : "day", ordinal: 2 * abs + (night ? 0 : 1), instant, hebrewDate: new HDate(abs).renderGematriya(), uncertain: !!alt, alt, twilight, sun: s };
   }
+  /** מה מונע מהפסק שנרשם להתחיל ספירה: אחרי השקיעה (late), בלי תחילת וסת לפניו (no-flow), או לפני סוף ההמתנה (early).
+   *  משתמש במנוע עצמו ולא בכלל משלו, כדי שההסבר בטופס יהיה תמיד זהה לסימון שהמנוע יוצר. הוראה אישית מסירה את שני האחרונים. */
+  function hefsekIssues(state, ev, now = new Date()) {
+    const none = { codes: [], earliest: undefined };
+    if (!ev || ev.type !== "hefsek" || ev.result !== "clear" || !validISO(ev.date) || !/^\d\d:\d\d$/.test(ev.time || "")) return none;
+    let r;
+    try { r = calculate({ ...state, events: [...state.events.filter(x => x.id !== ev.id), ev] }, now); } catch { return none; }
+    const has = k => r.reviews.some(x => x.id === `hefsek-${k}-${ev.id}`);
+    const codes = ["late", "no-flow", "early"].filter(has);
+    // הסימון ״אחרי השקיעה״ מקדים את ״חסר בסיס״ במנוע; כאן מדווחים על שניהם כדי שלא יתגלו בזה אחר זה
+    const base = state.events.some(x => x.id !== ev.id && (x.type === "flow" || x.type === "restart") && x.date <= ev.date);
+    if (codes.includes("late") && !base && !codes.includes("no-flow")) codes.push("no-flow");
+    const documented = !!(ev.authorityNote && ev.authorityNote.trim());
+    return { codes: documented ? codes.filter(c => c === "late") : codes, earliest: r.earliestHefsek };
+  }
   function onahWindow(abs, onah, c, degrees = 8.5) {
     const date = fromAbs(abs), s = sun(date, c, degrees), prior = sun(addDays(date, -1), c, degrees);
     return { start: onah === "day" ? s.sunrise : prior.sunset, end: onah === "day" ? s.sunset : s.sunrise, date: onah === "day" ? date : addDays(date, -1) };
@@ -1103,7 +1118,7 @@ const Maayan = (() => {
   return {
     setLang, getLang, LOCALES, HDate, isLeapYear, daysInMonth, monthsInYear, gematriya, hebrew2abs, abs2hebrew,
     CITIES, city, setPlaces, EVENT_TYPES, EVENT_NAMES, CHECKLIST, SETTING_DEFAULTS, SETTING_LABELS, RESULT_NAMES, uuid, validISO, parseState, safeParse, emptyState, ValidationError,
-    fromISO, toISO, addDays, hd, fromAbs, hebrew, dayNumber, isoAbs, civilLabel, dateInZone, timeInZone, localInstant, sun, atLocation, stamp, onahWindow, today, currentContext,
+    fromISO, toISO, addDays, hd, fromAbs, hebrew, dayNumber, isoAbs, civilLabel, dateInZone, timeInZone, localInstant, sun, atLocation, stamp, onahWindow, hefsekIssues, today, currentContext,
     ENGINE_VERSION, newDiary, SOURCES, CITES, cite, citeUrl, citeText, calculate, sorted, METHOD_PRESETS, METHOD_FAMILIES, methodFamily, presetDiff, applyPreset, nightfallLabel,
     encryptBackup, decryptBackup, calendarExport, reportExport, settingsSummary, eventLine, planLine, demoState,
   };

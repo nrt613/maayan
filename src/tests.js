@@ -25,6 +25,30 @@ const MaayanTests = (M) => {
     const h = r.plans.find(p => p.kind === "hefsek"); a.ok(h, "יש תזכורת להפסק");
     a.equal(h.date, toISO(new HDate(14, 1, 5785).greg()), "התזכורת עוברת ליום הנוכחי ולא נשארת ביום החמישי");
   });
+  // מה שמונע מהפסק שנרשם להתחיל ספירה, כדי להסביר לפני השמירה ואחריה (hefsekIssues משתמש במנוע עצמו)
+  const issues = (events, ev) => { const st = emptyState(); st.events = events; return M.hefsekIssues(st, ev, NOW); };
+  test("הפסק טהרה", "הפסק אחרי השקיעה מזוהה כ״late״, ולפני השקיעה אין סימון", () => {
+    const flow = event("flow", N(1), "10:00");
+    a.deepEqual(issues([flow], event("hefsek", N(5), "20:30")).codes, ["late"]);
+    a.deepEqual(issues([flow], event("hefsek", N(5), "15:50")).codes, []);
+  });
+  test("הפסק טהרה", "הפסק בלי תחילת וסת מזוהה כ״no-flow״, גם כשהשעה אחרי השקיעה", () => {
+    a.deepEqual(issues([], event("hefsek", N(5), "15:50")).codes, ["no-flow"]);
+    a.deepEqual(issues([], event("hefsek", N(5), "20:30")).codes, ["late", "no-flow"]);
+  });
+  test("הפסק טהרה", "הפסק לפני סוף ההמתנה מזוהה כ״early״ ומחזיר את ההפסק המוקדם", () => {
+    const r = issues([event("flow", N(1), "10:00")], event("hefsek", N(3), "15:50"));
+    a.deepEqual(r.codes, ["early"]); a.equal(r.earliest, N(5));
+  });
+  test("הפסק טהרה", "הוראה אישית מסירה את הסימון על חסר בסיס והפסק מוקדם", () => {
+    a.deepEqual(issues([event("flow", N(1), "10:00")], event("hefsek", N(3), "15:50", { authorityNote: "הרב הורה" })).codes, []);
+    a.deepEqual(issues([], event("hefsek", N(5), "15:50", { authorityNote: "הרב הורה" })).codes, []);
+  });
+  test("הפסק טהרה", "רישום שאינו הפסק נקי, או שעה שגויה, אינו מסומן", () => {
+    a.deepEqual(issues([], event("bedikah", N(5), "20:30")).codes, []);
+    a.deepEqual(issues([], event("hefsek", N(5), "20:30", { result: "bleeding" })).codes, []);
+    a.deepEqual(issues([], event("hefsek", N(5), "")).codes, []);
+  });
   test("הפסק טהרה", "הפסק שנרשם כלא נקי אינו פותח שבעה נקיים", () => {
     const now = new Date(new HDate(8, 1, 5785).greg().toISOString().slice(0, 10) + "T09:00:00Z");
     const r = run([event("flow", N(1), "10:00"), event("hefsek", N(5), "15:00", { result: "bleeding" })], {}, now);

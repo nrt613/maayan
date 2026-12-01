@@ -792,6 +792,7 @@
         <label class="field" for="e-city">מקום<select id="e-city" name="cityId">${placeOptions(state(), f.cityId)}</select></label>
         ${f.type === "manual" ? `<label class="field" for="e-onah">עונה<select id="e-onah" name="onah" required><option value="" ${f.onah ? "" : "selected"} disabled>בחירה</option><option value="day"${f.onah === "day" ? " selected" : ""}>יום · מהזריחה עד השקיעה</option><option value="night"${f.onah === "night" ? " selected" : ""}>לילה · מהשקיעה הקודמת עד הזריחה</option></select></label>` : ""}
         ${needsResult ? `<label class="field" for="e-result">תוצאה<select id="e-result" name="result"><option value="clear"${f.result === "clear" ? " selected" : ""}>נקייה</option><option value="uncertain"${f.result === "uncertain" ? " selected" : ""}>ממתינה לבירור</option><option value="bleeding"${f.result === "bleeding" ? " selected" : ""}>לא נקייה</option></select></label>` : ""}
+        ${f.type === "hefsek" ? `<div id="e-hef" class="stack-s" aria-live="polite">${hefHint(f)}</div>` : ""}
         ${f.type === "flow" ? `<label class="toggle wake" for="e-wake"><span><strong>לא ידוע מתי התחיל (מצאתי בקימה או בבדיקה)</strong><small>לא חובה. מעיין תחשוש לשתי העונות של היום ותסמן ״יש לשאול רב״.</small></span><input id="e-wake" name="foundOnWaking" type="checkbox"${f.foundOnWaking ? " checked" : ""}></label>` : ""}
         <label class="field" for="e-note"><span>הערה <span class="opt">לא חובה</span></span><textarea id="e-note" name="note" rows="2" maxlength="2000">${esc(f.note)}</textarea></label>
         <details class="adv"${f.authorityNote ? " open" : ""}><summary>הוראה אישית שקיבלת${I("left", 14)}</summary><label class="field" for="e-auth">תיעוד ההוראה<textarea id="e-auth" name="authorityNote" rows="2" maxlength="1000" placeholder="מי הורה, מתי ומה נאמר">${esc(f.authorityNote)}</textarea></label></details>
@@ -800,6 +801,12 @@
         ${m.confirmDelete ? `<div class="confirm"><p>למחוק את הרישום? כל המועדים יחושבו מחדש.</p><div class="row-btns"><button type="button" class="btn danger" data-act="delete-yes">מחיקה</button><button type="button" class="btn ghost" data-act="delete-no">ביטול</button></div></div>`
           : `<div class="m-actions"><button class="btn" type="submit">${I("check", 17)}שמירה</button><button type="button" class="btn ghost" data-act="close-modal">ביטול</button>${m.editing ? `<button type="button" class="icon-btn danger push" data-act="delete" aria-label="מחיקת רישום">${I("trash", 19)}</button>` : ""}</div>`}
       </form>`;
+    }
+    if (m.kind === "hefsek-after") {
+      const noFlow = m.issues.codes.includes("no-flow");
+      return `<div class="m-h"><h2 id="m-title">ההפסק נשמר, אבל הספירה עוד לא התחילה</h2>${close}</div>
+        <div class="stack-s">${hefBoxes(hefIssueLines(m.ev, m.issues))}</div>
+        <div class="m-actions">${noFlow ? `<button class="btn" data-act="hef-add-flow">${I("droplet", 17)}הוספת תחילת וסת</button>` : ""}<button class="btn${noFlow ? " ghost" : ""}" data-act="hef-fix">${I("pencil", 17)}תיקון ההפסק</button><button class="btn ghost" data-act="close-modal">לא עכשיו</button></div>`;
     }
     if (m.kind === "quick") {
       const ctxd = currentContext(state(), now()).date, d = m.date;
@@ -874,12 +881,28 @@
     return "";
   }
   const QUICK_TYPES = [["flow", "droplet"], ["hefsek", "hefsek"], ["bedikah", "bedikah"], ["mikvah", "mikvah"]];
+  /** למה הפסק שנרשם לא מתחיל ספירה, כשורות הסבר (HTML מוכן). אותו נוסח בטופס, לפני שמירה, ובחלון שאחריה. */
+  function hefIssueLines(f, r) {
+    const out = [];
+    if (r.codes.includes("late")) {
+      let when = "";
+      try { const s = M.stamp(f); if (f.time >= "12:00" && s.sun.sunset) when = timeInZone(s.sun.sunset, M.city(f.cityId).tz); } catch { /* בלי שעה */ }
+      out.push(esc(when ? `שעת ההפסק סמוכה לשקיעה או אחריה (השקיעה: ${when}), ולכן הספירה לא מתחילה. אם ההפסק נעשה לפני השקיעה, תקני את השעה.` : "שעת ההפסק היא בלילה, ולכן הספירה לא מתחילה. אם ההפסק נעשה לפני השקיעה, תקני את השעה."));
+    }
+    if (r.codes.includes("no-flow")) out.push(esc("לא נרשמה תחילת וסת לפני ההפסק, ולכן אין ממה לחשב. קודם רושמים את תחילת הווסת."));
+    if (r.codes.includes("early")) out.push(r.earliest ? `${esc("ההפסק נרשם לפני סוף ימי ההמתנה, ולכן הספירה לא מתחילה. ההפסק המוקדם:")} <span class="hebdate">${esc(hebrew(r.earliest))}</span>` : esc("לא ניתן לקבוע את המועד המוקדם להפסק, ולכן הספירה לא מתחילה. כדאי לבדוק את רישום תחילת הווסת."));
+    return out;
+  }
+  const hefBoxes = lines => lines.map(t => `<div class="warn-box">${I("info", 16)}<p>${t}</p></div>`).join("");
+  function hefHint(f) { return f.type === "hefsek" ? hefBoxes(hefIssueLines(f, M.hefsekIssues(state(), f, now()))) : ""; }
+  function refreshHefHint() { const box = $("#e-hef"); if (!box) return; box.innerHTML = hefHint(readEventForm()); L.dom(box); }
   function openEvent(opts = {}) {
     const st = state(), ctx = currentContext(st, now());
     const date = opts.date || ctx.date, c = opts.date ? atLocation(st, date) : ctx.city;
     const form = opts.event ? { ...opts.event } : { id: M.uuid(), type: opts.type || (opts.date && opts.date > ctx.date ? "manual" : "flow"), date, time: timeInZone(now(), c.tz), cityId: c.id, result: "clear", note: "", authorityNote: "", createdAt: new Date().toISOString() };
     app.modal = { kind: "event", form, editing: !!opts.event, error: "", confirmDelete: false };
     if (opts.other) form.type = "note";
+    if (opts.blankDate) form.date = ""; // בלי ניחוש: האישה בוחרת את התאריך
     renderModal();
   }
   function readEventForm() {
@@ -1001,6 +1024,8 @@
       case "start-personal": markSeen(); app.modal = needsMethod() ? onboardModal() : null; renderModal(); return go("today");
       case "start-demo": markSeen(); app.modal = null; Object.assign(app, { mode: "demo", sandbox: M.demoState(realNow()) }); return go("today");
       case "start-review": markSeen(); app.modal = null; return go("review");
+      case "hef-fix": return openEvent({ event: app.modal.ev });
+      case "hef-add-flow": return openEvent({ type: "flow", blankDate: true });
       case "delete": app.modal.form = readEventForm(); app.modal.confirmDelete = true; return renderModal();
       case "delete-no": app.modal.confirmDelete = false; return renderModal();
       case "delete-yes": try { const id = app.modal.form.id; app.modal = null; commitUndoable({ ...st, events: st.events.filter(x => x.id !== id) }, "הרישום נמחק"); } catch (err) { toast(err.message); } return;
@@ -1038,7 +1063,8 @@
     else if (t.dataset.quickset) { const st = state(); try { commit({ ...st, settings: { ...st.settings, [t.dataset.quickset]: t.checked } }); } catch (err) { toast(err.message); } }
     else if (t.id === "filter") { app.filter = t.value; render(); }
     else if (t.id === "e-type") { app.modal.form = readEventForm(); renderModal(); $("#e-type")?.focus(); }
-    else if (t.id === "e-date") { const h = $("#e-heb"); if (h) h.textContent = M.validISO(t.value) ? L.t(`${hebrew(t.value)} · עד השקיעה`) : ""; }
+    else if (t.id === "e-date") { const h = $("#e-heb"); if (h) h.textContent = M.validISO(t.value) ? L.t(`${hebrew(t.value)} · עד השקיעה`) : ""; refreshHefHint(); }
+    else if (t.form?.id === "event-form" && ["e-time", "e-city", "e-result", "e-auth"].includes(t.id)) refreshHefHint();
     else if (t.id === "lk-on") { const on = t.checked; t.checked = !on; app.modal = { kind: on ? "pin-set" : "pin-off", change: false, error: "" }; renderModal(); }
     else if (t.id === "lk-after") { saveLockCfg({ after: Number(t.value) || 0 }); toast("נשמר במכשיר"); }
     else if (t.id === "lk-secure") { saveLockCfg({ secure: t.checked }); syncSecure(); toast("נשמר במכשיר"); }
@@ -1067,7 +1093,7 @@
   }
   // פתיחה וסגירה של אזור שנשמר פתוח גם אחרי ציור מחדש (data-keep)
   document.addEventListener("toggle", e => { const k = e.target.dataset?.keep; if (k) { if (e.target.open) app.keep.add(k); else app.keep.delete(k); } }, true);
-  document.addEventListener("input", e => { if (e.target.id === "q") { app.query = e.target.value; render(); } });
+  document.addEventListener("input", e => { if (e.target.id === "q") { app.query = e.target.value; render(); } else if (["e-time", "e-date", "e-auth"].includes(e.target.id)) refreshHefHint(); });
   document.addEventListener("submit", async e => {
     e.preventDefault();
     const f = e.target, st = state();
@@ -1076,7 +1102,12 @@
       if (ev.type !== "manual") delete ev.onah;
       if (ev.type === "flow") ev.foundOnWaking = !!ev.foundOnWaking; else delete ev.foundOnWaking;
       if (!["hefsek", "bedikah", "question"].includes(ev.type)) ev.result = "clear";
-      try { commit({ ...st, events: [...st.events.filter(x => x.id !== ev.id), ev] }); app.modal = null; renderModal(); }
+      try {
+        commit({ ...st, events: [...st.events.filter(x => x.id !== ev.id), ev] });
+        const issues = ev.type === "hefsek" ? M.hefsekIssues(state(), ev, now()) : { codes: [] };
+        if (issues.codes.length) { app.toast = ""; app.toastAction = null; renderToast(); } // ההודעה ״נשמר״ הייתה מכסה את הכפתור הראשון
+        app.modal = issues.codes.length ? { kind: "hefsek-after", ev, issues } : null; renderModal();
+      }
       catch (err) { app.modal.form = ev; app.modal.error = err.message; renderModal(); }
     } else if (f.id === "settings-form") { saveSettings(f); } else if (f.id === "trip-form") {
       const fd = new FormData(f);
