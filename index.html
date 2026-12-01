@@ -1124,6 +1124,9 @@ const Maayan = (() => {
     const documented = !!(ev.authorityNote && ev.authorityNote.trim());
     return { codes: documented ? codes.filter(c => c === "late") : codes, earliest: r.earliestHefsek };
   }
+  /** הפסק לפני השקיעה: בעונת היום ולפני רגע השקיעה. גם בשלוש הדקות שלפני השקיעה ההפסק תקף (הוראה, כסלו תשפ״ז),
+   *  אף שהרישום מסומן כסמוך לגבול העונה. ספק סמוך לזריחה עדיין אינו מתקבל. */
+  const hefsekBeforeSunset = s => s.onah === "day" && !!s.sun.sunset && s.instant < s.sun.sunset && (!s.uncertain || (!!s.alt && s.alt.abs === s.abs + 1));
   function onahWindow(abs, onah, c, degrees = 8.5) {
     const date = fromAbs(abs), s = sun(date, c, degrees), prior = sun(addDays(date, -1), c, degrees);
     return { start: onah === "day" ? s.sunrise : prior.sunset, end: onah === "day" ? s.sunset : s.sunrise, date: onah === "day" ? date : addDays(date, -1) };
@@ -1273,7 +1276,7 @@ const Maayan = (() => {
         if (e.type === "flow" && e.foundOnWaking) { s.waking = true; if (!s.alt) s.alt = { abs: s.abs, onah: s.onah === "day" ? "night" : "day", ordinal: 2 * s.abs + (s.onah === "day" ? 0 : 1) }; }
         if (s.instant > now && e.type !== "manual" && e.type !== "note") { review(`future-${e.id}`, "רישום עתידי", "אירוע שטרם התרחש אינו משמש כחישוב בפועל.", [e.id]); continue; }
         stamped.push({ e, s });
-        if (s.uncertain && ["flow", "hefsek", "restart", "bedikah"].includes(e.type) && !(e.type === "bedikah" && bedikahInDay({ e, s }))) review(`boundary-${e.id}`, "רישום סמוך לגבול היום או העונה", bhs && e.type === "flow" ? "הראייה הייתה סמוך לשקיעה או לזריחה, או בין השקיעה לצאת הכוכבים. מעיין חוששת לשתי העונות, וההמתנה נספרת מהיום המאוחר." : "נשמרו השעה והמקום. שיוך האירוע דורש בירור, והוא לא משמש לבדו לחישוב ודאי.", [e.id]);
+        if (s.uncertain && ["flow", "hefsek", "restart", "bedikah"].includes(e.type) && !(e.type === "bedikah" && bedikahInDay({ e, s })) && !(e.type === "hefsek" && hefsekBeforeSunset(s))) review(`boundary-${e.id}`, "רישום סמוך לגבול היום או העונה", bhs && e.type === "flow" ? "הראייה הייתה סמוך לשקיעה או לזריחה, או בין השקיעה לצאת הכוכבים. מעיין חוששת לשתי העונות, וההמתנה נספרת מהיום המאוחר." : "נשמרו השעה והמקום. שיוך האירוע דורש בירור, והוא לא משמש לבדו לחישוב ודאי.", [e.id]);
         if (e.type === "question" || e.result === "uncertain") review(`question-${e.id}`, "רישום שממתין לבירור", e.note || "שאלה על דימום או מראה אינה הופכת אוטומטית לווסת או להפסק תקף.", [e.id]);
       } catch (err) {
         if (e.type === "flow" || e.type === "restart") {
@@ -1331,13 +1334,13 @@ const Maayan = (() => {
       // לפי הרב עובדיה יוסף (טהרת הבית): הפסק שנעשה אחרי השקיעה, עד 13.5 דקות זמניות, תקף בדיעבד ונחשב ליום שהסתיים.
       // היום שהסתיים נקבע לפי העונה: הפסק בלילה שייך לליל היום העברי הבא, ולכן היום שהסתיים הוא היום שלפניו.
       // רק הפסק סמוך לשקיעה או אחריה (ולא סמוך לזריחה) נכנס לכלל הזה.
-      if (set.hefsekTwilight === "ovadia" && (raw.s.uncertain || raw.s.onah === "night")) {
+      if (set.hefsekTwilight === "ovadia" && !hefsekBeforeSunset(raw.s) && (raw.s.uncertain || raw.s.onah === "night")) {
         const dayAbs = raw.s.onah === "day" ? raw.s.abs : raw.s.abs - 1, c = city(raw.e.cityId), ds = sun(fromAbs(dayAbs), c, nf);
         const limit = sun(fromAbs(dayAbs), c, "13.5z").nightfall;
         if (ds.sunset && limit && raw.s.instant >= ds.sunset - 3 * 60000 && raw.s.instant < limit) { h = { e: raw.e, s: { ...raw.s, abs: dayAbs, onah: "day", ordinal: 2 * dayAbs + 1, uncertain: false, sun: ds } }; bedieved = true; }
       }
-      // הפסק לכתחילה: בעונת היום של היום העברי שלו, לפני השקיעה ולא בזמן מסופק. הפסק בלילה (גם אחרי חצות) אינו לפני השקיעה של שום יום.
-      const beforeSunset = bedieved || (h.s.onah === "day" && !!h.s.sun.sunset && h.s.instant < h.s.sun.sunset && !h.s.uncertain);
+      // הפסק לכתחילה: בעונת היום של היום העברי שלו, לפני השקיעה (גם בשלוש הדקות שלפניה). הפסק בלילה (גם אחרי חצות) אינו לפני השקיעה של שום יום.
+      const beforeSunset = bedieved || hefsekBeforeSunset(h.s);
       if (!beforeSunset) { review(`hefsek-late-${h.e.id}`, "זמן ההפסק דורש בירור", "אין להתחיל ספירה אוטומטית מהפסק שנרשם אחרי השקיעה או בזמן מסופק.", [h.e.id]); continue; }
       if (!latestNiddah) { review(`hefsek-no-flow-${h.e.id}`, "חסר רישום תחילת התקופה", "נשמר ההפסק, אך חסרים נתוני הבסיס להמתנה. אפשר לתעד הוראה אישית.", [h.e.id]); if (!h.e.authorityNote) continue; }
       if ((!earliestHefsek || fromAbs(h.s.abs) < earliestHefsek) && !h.e.authorityNote) { review(`hefsek-early-${h.e.id}`, "הפסק לפני מועד ההמתנה המחושב", "המערכת אינה משנה את ההמתנה ללא תיעוד הוראה אישית.", [h.e.id]); continue; }
@@ -1468,7 +1471,7 @@ const Maayan = (() => {
           let value, alts = [];
           if (state.settings.haflagah === "days") { value = b.s.abs - a.s.abs + 1; for (const ra of readings(a)) for (const rb of readings(b)) alts.push(rb.abs - ra.abs + 1); }
           else {
-            const h = stamped.filter(x => x.e.type === "hefsek" && x.e.result === "clear" && !x.s.uncertain && !!x.s.sun.sunset && x.s.instant < x.s.sun.sunset && x.s.instant > a.s.instant && x.s.instant < b.s.instant && (x.s.abs >= a.s.abs + 4 || !!x.e.authorityNote)).at(-1);
+            const h = stamped.filter(x => x.e.type === "hefsek" && x.e.result === "clear" && hefsekBeforeSunset(x.s) && x.s.instant > a.s.instant && x.s.instant < b.s.instant && (x.s.abs >= a.s.abs + 4 || !!x.e.authorityNote)).at(-1);
             if (h) { value = b.s.ordinal - (2 * h.s.abs + 1); alts = readings(b).map(r => r.ordinal - (2 * h.s.abs + 1)); }
             else review(`chabad-hefsek-${b.e.id}`, "חסר הפסק לחישוב הפלגה בחב״ד", "חישוב זה דורש את ההפסק הקודם ולא רק שתי התחלות וסת.", [a.e.id, b.e.id]);
           }
@@ -1518,7 +1521,7 @@ const Maayan = (() => {
           }
         }
         // בשיטת חב״ד המועד החדש נספר מההפסק שאחרי הראייה האחרונה — גם אחרי שכבר טבלה
-        const chabadBase = state.settings.haflagah !== "chabad-onot" ? undefined : validHefsek || (latestMikvah && latestMikvah.s.instant > last.s.instant ? stamped.filter(x => x.e.type === "hefsek" && x.e.result === "clear" && !x.s.uncertain && !!x.s.sun.sunset && x.s.instant < x.s.sun.sunset && x.s.instant > last.s.instant && x.s.instant < latestMikvah.s.instant && (x.s.abs >= last.s.abs + 4 || !!x.e.authorityNote)).at(-1) : undefined);
+        const chabadBase = state.settings.haflagah !== "chabad-onot" ? undefined : validHefsek || (latestMikvah && latestMikvah.s.instant > last.s.instant ? stamped.filter(x => x.e.type === "hefsek" && x.e.result === "clear" && hefsekBeforeSunset(x.s) && x.s.instant > last.s.instant && x.s.instant < latestMikvah.s.instant && (x.s.abs >= last.s.abs + 4 || !!x.e.authorityNote)).at(-1) : undefined);
         if (state.settings.haflagah === "chabad-onot" && intervals.length && !chabadBase) review("chabad-no-current-hefsek", "הפלגת חב״ד תחושב אחרי ההפסק", "בשיטה זו המועד נספר מההפסק שאחרי הראייה האחרונה. כשיירשם הפסק נקי יופיע המועד.", [last.e.id]);
         const seenInterval = new Set();
         for (const interval of intervals) for (const v of [interval.value, ...interval.alts]) {
@@ -2185,7 +2188,7 @@ const MaayanDict = (() => {
     ["שאלה לבירור נשמרת ומופיעה בנקודות לבירור. היא אינה הופכת לווסת.", "A question is saved and listed under points to clarify. It does not become a period.", "Une question est enregistrée et apparaît dans les points à clarifier. Elle ne devient pas des règles.", "Una pregunta se guarda y aparece en los puntos a aclarar. No se convierte en período."],
     ["רישום הוראה להתחיל ספירה חדשה בתוך תקופת הנידה.", "Records a ruling to start a new count within the niddah period.", "Note une instruction de recommencer le décompte pendant la période de nidda.", "Registra una indicación de iniciar un nuevo conteo dentro del período de nidá."],
     ["משמש בסיס לחישוב כשנבחרה שיטת ארבעה ימים ממועד היחסים.", "Used as the base when the four-days-from-relations method is selected.", "Sert de base quand la méthode des quatre jours depuis la relation est choisie.", "Sirve de base cuando se elige el método de cuatro días desde la relación."],
-    ["הפסק סמוך לשקיעה או לפני סוף ההמתנה יסומן לבירור.", "A hefsek close to sunset or before the end of the wait will be marked for clarification.", "Un hefsek proche du coucher du soleil ou avant la fin de l'attente sera signalé à clarifier.", "Un hefsek cercano a la puesta del sol o antes del fin de la espera se marcará para aclarar."],
+    ["הפסק בשקיעה או אחריה, או לפני סוף ההמתנה, יסומן לבירור.", "A hefsek at or after sunset, or before the end of the wait, will be marked for clarification.", "Un hefsek au coucher du soleil ou après, ou avant la fin de l'attente, sera signalé à clarifier.", "Un hefsek en la puesta del sol o después, o antes del fin de la espera, se marcará para aclarar."],
     ["עונה שנקבעה לפי הוראה אישית. אינה נוצרת מהחישוב.", "An onah set by a personal ruling. It is not created by the calculation.", "Une ona fixée par une instruction personnelle. Elle n'est pas créée par le calcul.", "Una oná fijada por indicación personal. No la genera el cálculo."],
     ["השעה חשובה: אחרי השקיעה זה כבר היום העברי הבא.", "The time matters: after sunset it is already the next Hebrew day.", "L'heure compte : après le coucher du soleil, c'est déjà le jour hébraïque suivant.", "La hora importa: después de la puesta del sol ya es el siguiente día hebreo."],
     ["למחוק את הרישום? כל המועדים יחושבו מחדש.", "Delete this entry? All dates will be recalculated.", "Supprimer cette entrée ? Toutes les dates seront recalculées.", "¿Eliminar esta entrada? Todas las fechas se recalcularán."],
@@ -2940,7 +2943,7 @@ const MaayanDict = (() => {
     ["ייתכן שזו וסת קבועה. יש לשאול רב; בינתיים מעיין ממשיכה לחשב כרגיל.", "This may be a fixed cycle. Ask a rabbi; meanwhile Maayan keeps calculating as usual.", "Il s'agit peut-être d'un cycle fixe. Demandez à un rav ; en attendant, Maayan continue de calculer normalement.", "Puede que sea un ciclo fijo. Consulte a un rabino; mientras tanto Maayan sigue calculando como siempre."],
     ["מעיין אינה משנה את הספירה בעצמה. יש לשאול רב, ואם הורה לחדש את הספירה — לרשום ״חידוש ספירה לפי הוראה״.", "Maayan does not change the count by itself. Ask a rabbi, and if he instructs you to restart the count, record \"Restart count per ruling\".", "Maayan ne modifie pas le décompte d'elle-même. Demandez à un rav et, s'il indique de recommencer le décompte, notez « Reprise du décompte sur instruction ».", "Maayan no cambia la cuenta por sí sola. Consulte a un rabino y, si indica reiniciar la cuenta, registre «Reinicio del conteo según indicación»."],
     // הסבר מיידי להפסק שאינו פותח ספירה
-    ["שעת ההפסק סמוכה לשקיעה או אחריה (השקיעה: {n}), ולכן הספירה לא מתחילה. אם ההפסק נעשה לפני השקיעה, תקני את השעה.", "The hefsek time is near or after sunset (sunset: {n}), so the count does not start. If the hefsek was done before sunset, correct the time.", "L'heure du hefsek est proche du coucher du soleil ou après (coucher : {n}), donc le compte ne commence pas. Si le hefsek a été fait avant le coucher du soleil, corrigez l'heure.", "La hora del hefsek es cercana a la puesta del sol o posterior (puesta del sol: {n}), por lo que el conteo no comienza. Si el hefsek se hizo antes de la puesta del sol, corrija la hora."],
+    ["שעת ההפסק היא אחרי השקיעה (השקיעה: {n}), ולכן הספירה לא מתחילה. אם ההפסק נעשה לפני השקיעה, תקני את השעה.", "The hefsek time is after sunset (sunset: {n}), so the count does not start. If the hefsek was done before sunset, correct the time.", "L'heure du hefsek est après le coucher du soleil (coucher : {n}), donc le compte ne commence pas. Si le hefsek a été fait avant le coucher du soleil, corrigez l'heure.", "La hora del hefsek es después de la puesta del sol (puesta del sol: {n}), por lo que el conteo no comienza. Si el hefsek se hizo antes de la puesta del sol, corrija la hora."],
     ["שעת ההפסק היא בלילה, ולכן הספירה לא מתחילה. אם ההפסק נעשה לפני השקיעה, תקני את השעה.", "The hefsek time is at night, so the count does not start. If the hefsek was done before sunset, correct the time.", "L'heure du hefsek est la nuit, donc le compte ne commence pas. Si le hefsek a été fait avant le coucher du soleil, corrigez l'heure.", "La hora del hefsek es de noche, por lo que el conteo no comienza. Si el hefsek se hizo antes de la puesta del sol, corrija la hora."],
     ["לא נרשמה תחילת וסת לפני ההפסק, ולכן אין ממה לחשב. קודם רושמים את תחילת הווסת.", "No period start was recorded before the hefsek, so there is nothing to calculate from. Record the period start first.", "Aucun début de règles n'a été noté avant le hefsek, donc il n'y a rien à calculer. Il faut d'abord noter le début des règles.", "No se registró el inicio del período antes del hefsek, por lo que no hay base para calcular. Primero hay que registrar el inicio del período."],
     ["ההפסק נרשם לפני סוף ימי ההמתנה, ולכן הספירה לא מתחילה. ההפסק המוקדם:", "The hefsek was recorded before the waiting days ended, so the count does not start. Earliest hefsek:", "Le hefsek est noté avant la fin des jours d'attente, donc le compte ne commence pas. Hefsek le plus tôt :", "El hefsek se registró antes de terminar los días de espera, por lo que el conteo no comienza. Hefsek más temprano:"],
@@ -3275,7 +3278,26 @@ const MaayanTests = (M) => {
   test("שבעה נקיים", "ליל הטבילה מתחיל בצאת הכוכבים לפי הזווית שנבחרה", () => {
     for (const nightfall of ["8.5", "7.083"]) { const p = run([event("flow", N(2)), event("hefsek", N(6), "16:00")], { nightfall }).plans.find(p => p.kind === "mikvah"); a.equal(p.start, sun(N(13), city("netanya"), Number(nightfall)).nightfall.toISOString()); }
   });
-  test("שבעה נקיים", "הפסק ביום השקיעה עצמו בדקה שלפניה מסומן ולא מתקבל", () => { const d = N(6), t = timeInZone(new Date(sun(d, city("netanya")).sunset - 60000), "Asia/Jerusalem"); const r = run([event("flow", N(2)), event("hefsek", d, t)]); a.equal(r.hefsek, undefined); a.ok(r.reviews.some(x => x.id.startsWith("hefsek-late"))); });
+  // הוראה (כסלו תשפ״ז): הפסק בשלוש הדקות שלפני השקיעה תקף. הוא אינו מסומן לבירור ואינו ״בדיעבד״.
+  const beforeSunset = (d, min) => timeInZone(new Date(sun(d, city("netanya")).sunset - min * 60000), "Asia/Jerusalem");
+  test("שבעה נקיים", "הפסק בשלוש הדקות שלפני השקיעה מתקבל ופותח ספירה, בלי סימון לבירור", () => {
+    for (const min of [1, 2, 3]) {
+      const h = event("hefsek", N(6), beforeSunset(N(6), min)), r = run([event("flow", N(2)), h]);
+      a.equal(r.hefsek?.id, h.id, `${min} דקות לפני השקיעה`); a.equal(r.immersionDate, N(13));
+      a.ok(!r.reviews.some(x => x.id === `hefsek-late-${h.id}` || x.id === `boundary-${h.id}`), "אין סימון לבירור");
+    }
+  });
+  test("שבעה נקיים", "הפסק בדקת השקיעה עצמה ואחריה אינו מתקבל ומסומן", () => {
+    const h = event("hefsek", N(6), beforeSunset(N(6), 0)), r = run([event("flow", N(2)), h]);
+    a.equal(r.hefsek, undefined); a.ok(r.reviews.some(x => x.id === `hefsek-late-${h.id}`));
+  });
+  test("הפסק טהרה", "לפי הרב עובדיה, הפסק בשלוש הדקות שלפני השקיעה הוא לכתחילה ולא ״בדיעבד״", () => {
+    const h = event("hefsek", N(6), beforeSunset(N(6), 2)), r = run([event("flow", N(2)), h], { hefsekTwilight: "ovadia" });
+    a.equal(r.hefsek?.id, h.id); a.equal(r.immersionDate, N(13)); a.ok(!r.reviews.some(x => x.id === `hefsek-bedieved-${h.id}`));
+  });
+  test("הפסק טהרה", "hefsekIssues: הפסק שתי דקות לפני השקיעה אינו מסומן", () => {
+    a.deepEqual(issues([event("flow", N(1), "10:00")], event("hefsek", N(5), beforeSunset(N(5), 2))).codes, []);
+  });
   test("המתנה", "ארבעה ימים מיחסים שקדמו בהרבה: ההפסק לא לפני יום הראייה", () => a.equal(run([event("intimacy", N(1), "10:00"), event("flow", N(20), "10:00")], { wait: "four-from-relations" }).earliestHefsek, N(20)));
   test("לוח עברי", "גבולות שנה ושנים רחוקות: יום אחרי כ״ט אלול הוא א׳ תשרי", () => {
     for (const y of [5760, 5800, 5860]) { const last = new HDate(29, 6, y), next = new HDate(last.abs() + 1); a.equal(next.getMonth(), 7); a.equal(next.getDate(), 1); a.equal(next.getFullYear(), y + 1); }
@@ -4701,7 +4723,7 @@ if (typeof module !== "undefined") module.exports = MaayanWidget;
     const close = `<button class="icon-btn" data-act="close-modal" aria-label="סגירה">${I("x")}</button>`;
     if (m.kind === "event") {
       const f = m.form, needsResult = ["hefsek", "bedikah", "question"].includes(f.type), other = !QUICK_TYPES.some(q => q[0] === f.type);
-      const HELP = { question: "שאלה לבירור נשמרת ומופיעה בנקודות לבירור. היא אינה הופכת לווסת.", restart: "רישום הוראה להתחיל ספירה חדשה בתוך תקופת הנידה.", intimacy: "משמש בסיס לחישוב כשנבחרה שיטת ארבעה ימים ממועד היחסים.", hefsek: "הפסק סמוך לשקיעה או לפני סוף ההמתנה יסומן לבירור.", manual: "עונה שנקבעה לפי הוראה אישית. אינה נוצרת מהחישוב.", flow: "השעה חשובה: אחרי השקיעה זה כבר היום העברי הבא." };
+      const HELP = { question: "שאלה לבירור נשמרת ומופיעה בנקודות לבירור. היא אינה הופכת לווסת.", restart: "רישום הוראה להתחיל ספירה חדשה בתוך תקופת הנידה.", intimacy: "משמש בסיס לחישוב כשנבחרה שיטת ארבעה ימים ממועד היחסים.", hefsek: "הפסק בשקיעה או אחריה, או לפני סוף ההמתנה, יסומן לבירור.", manual: "עונה שנקבעה לפי הוראה אישית. אינה נוצרת מהחישוב.", flow: "השעה חשובה: אחרי השקיעה זה כבר היום העברי הבא." };
       let hebHint = ""; if (M.validISO(f.date)) hebHint = `${hebrew(f.date)} · עד השקיעה`;
       return `<div class="m-h"><h2 id="m-title">${m.editing ? "עריכת רישום" : "רישום חדש"}</h2>${close}</div>
       <form id="event-form" class="stack-s">
@@ -4807,7 +4829,7 @@ if (typeof module !== "undefined") module.exports = MaayanWidget;
     if (r.codes.includes("late")) {
       let when = "";
       try { const s = M.stamp(f); if (f.time >= "12:00" && s.sun.sunset) when = timeInZone(s.sun.sunset, M.city(f.cityId).tz); } catch { /* בלי שעה */ }
-      out.push(esc(when ? `שעת ההפסק סמוכה לשקיעה או אחריה (השקיעה: ${when}), ולכן הספירה לא מתחילה. אם ההפסק נעשה לפני השקיעה, תקני את השעה.` : "שעת ההפסק היא בלילה, ולכן הספירה לא מתחילה. אם ההפסק נעשה לפני השקיעה, תקני את השעה."));
+      out.push(esc(when ? `שעת ההפסק היא אחרי השקיעה (השקיעה: ${when}), ולכן הספירה לא מתחילה. אם ההפסק נעשה לפני השקיעה, תקני את השעה.` : "שעת ההפסק היא בלילה, ולכן הספירה לא מתחילה. אם ההפסק נעשה לפני השקיעה, תקני את השעה."));
     }
     if (r.codes.includes("no-flow")) out.push(esc("לא נרשמה תחילת וסת לפני ההפסק, ולכן אין ממה לחשב. קודם רושמים את תחילת הווסת."));
     if (r.codes.includes("early")) out.push(r.earliest ? `${esc("ההפסק נרשם לפני סוף ימי ההמתנה, ולכן הספירה לא מתחילה. ההפסק המוקדם:")} <span class="hebdate">${esc(hebrew(r.earliest))}</span>` : esc("לא ניתן לקבוע את המועד המוקדם להפסק, ולכן הספירה לא מתחילה. כדאי לבדוק את רישום תחילת הווסת."));

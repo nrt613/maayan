@@ -318,7 +318,26 @@ const MaayanTests = (M) => {
   test("שבעה נקיים", "ליל הטבילה מתחיל בצאת הכוכבים לפי הזווית שנבחרה", () => {
     for (const nightfall of ["8.5", "7.083"]) { const p = run([event("flow", N(2)), event("hefsek", N(6), "16:00")], { nightfall }).plans.find(p => p.kind === "mikvah"); a.equal(p.start, sun(N(13), city("netanya"), Number(nightfall)).nightfall.toISOString()); }
   });
-  test("שבעה נקיים", "הפסק ביום השקיעה עצמו בדקה שלפניה מסומן ולא מתקבל", () => { const d = N(6), t = timeInZone(new Date(sun(d, city("netanya")).sunset - 60000), "Asia/Jerusalem"); const r = run([event("flow", N(2)), event("hefsek", d, t)]); a.equal(r.hefsek, undefined); a.ok(r.reviews.some(x => x.id.startsWith("hefsek-late"))); });
+  // הוראה (כסלו תשפ״ז): הפסק בשלוש הדקות שלפני השקיעה תקף. הוא אינו מסומן לבירור ואינו ״בדיעבד״.
+  const beforeSunset = (d, min) => timeInZone(new Date(sun(d, city("netanya")).sunset - min * 60000), "Asia/Jerusalem");
+  test("שבעה נקיים", "הפסק בשלוש הדקות שלפני השקיעה מתקבל ופותח ספירה, בלי סימון לבירור", () => {
+    for (const min of [1, 2, 3]) {
+      const h = event("hefsek", N(6), beforeSunset(N(6), min)), r = run([event("flow", N(2)), h]);
+      a.equal(r.hefsek?.id, h.id, `${min} דקות לפני השקיעה`); a.equal(r.immersionDate, N(13));
+      a.ok(!r.reviews.some(x => x.id === `hefsek-late-${h.id}` || x.id === `boundary-${h.id}`), "אין סימון לבירור");
+    }
+  });
+  test("שבעה נקיים", "הפסק בדקת השקיעה עצמה ואחריה אינו מתקבל ומסומן", () => {
+    const h = event("hefsek", N(6), beforeSunset(N(6), 0)), r = run([event("flow", N(2)), h]);
+    a.equal(r.hefsek, undefined); a.ok(r.reviews.some(x => x.id === `hefsek-late-${h.id}`));
+  });
+  test("הפסק טהרה", "לפי הרב עובדיה, הפסק בשלוש הדקות שלפני השקיעה הוא לכתחילה ולא ״בדיעבד״", () => {
+    const h = event("hefsek", N(6), beforeSunset(N(6), 2)), r = run([event("flow", N(2)), h], { hefsekTwilight: "ovadia" });
+    a.equal(r.hefsek?.id, h.id); a.equal(r.immersionDate, N(13)); a.ok(!r.reviews.some(x => x.id === `hefsek-bedieved-${h.id}`));
+  });
+  test("הפסק טהרה", "hefsekIssues: הפסק שתי דקות לפני השקיעה אינו מסומן", () => {
+    a.deepEqual(issues([event("flow", N(1), "10:00")], event("hefsek", N(5), beforeSunset(N(5), 2))).codes, []);
+  });
   test("המתנה", "ארבעה ימים מיחסים שקדמו בהרבה: ההפסק לא לפני יום הראייה", () => a.equal(run([event("intimacy", N(1), "10:00"), event("flow", N(20), "10:00")], { wait: "four-from-relations" }).earliestHefsek, N(20)));
   test("לוח עברי", "גבולות שנה ושנים רחוקות: יום אחרי כ״ט אלול הוא א׳ תשרי", () => {
     for (const y of [5760, 5800, 5860]) { const last = new HDate(29, 6, y), next = new HDate(last.abs() + 1); a.equal(next.getMonth(), 7); a.equal(next.getDate(), 1); a.equal(next.getFullYear(), y + 1); }
