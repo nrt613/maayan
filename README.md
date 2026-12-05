@@ -31,7 +31,7 @@
 - `brand/icon.py` — מייצר את הסמל, מסך הפתיחה והלוגו הלבן (`brand/out/`), ומשם מעתיקים ל-`icons/`, `android/res`, `android/splash.png` ו-`ios/assets`.
 - `index.html` — האפליקציה המלאה בקובץ אחד. **נבנית** מ-`src/`; לא עורכים אותה ידנית.
 - `verify.js` — בדיקה עצמאית רחבה מול לוח עברי חיצוני (ICU) ומול אלגוריתם שמש שני.
-- `tests/widget.test.js` — בדיקות הווידג׳ט.
+- `tests/widget.test.js` — בדיקות הווידג׳ט. `tests/layout.test.js` — פריסה בטלפון צר (Playwright).
 - `android/` — עטיפת Capacitor 8 לאנדרואיד: `prepare.py` יוצר את הפרויקט בזמן הבנייה; `widget/`, `lock/` (FLAG_SECURE), `e2e/` (בדיקות באמולטור), `signing/`.
 - `ios/` — עטיפת Capacitor 8 ל-iPhone (`prepare.py`, `assets/`).
 - `docs/halacha/` — מפרט הלכתי לבדיקת רב (HTML ו-PDF), שנוצר אוטומטית מהמנוע.
@@ -53,6 +53,7 @@ node -e 'const M=require("./src/core.js");console.log(require("./src/tests.js")(
 node verify.js              # כ-181,000 השוואות → failures: 0
 node tests/widget.test.js   # דיסקרטיות, נעילה, שפות ותרחישים בסיכום הווידג׳ט
 ```
+ואם Playwright מותקן: `node tests/layout.test.js` — שדה התאריך בטופס הרישום לא נחתך בטלפון צר (320, 360, 412).
 - כל שינוי ב-`src/core.js` מתחיל בבדיקה נכשלת ב-`src/tests.js`, ורק אחר כך התיקון. לא משנים התנהגות הלכתית או ערכי שיטות בלי הוראה.
 - אותן בדיקות המנוע רצות גם במכשיר: הגדרות ← מסך הבודקים ← ״הרצה״.
 - באנדרואיד ה-workflow מריץ בדיקת קצה-לקצה על אמולטור (`android/e2e/`): התראות, מיקום, שמירה, נעילה ו-FLAG_SECURE, וידג׳ט, ושאין שום פנייה לרשת. ב-iOS ה-workflow בונה ובודק בסימולטור.
