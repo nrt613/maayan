@@ -608,6 +608,7 @@
         <button class="btn ghost full" data-go="review">${I("flask", 17)}מסך הבודקים</button></section>
       <section class="card about"><div class="card-h">${I("spring")}<div><h3>על מעיין</h3><p>גרסה \u2066${APP_VERSION}\u2069 · מנוע \u2066${M.ENGINE_VERSION}\u2069</p></div></div>
         <p>האפליקציה חינמית ופועלת כולה בטלפון, בלי חשבון ובלי שרת. שום מידע לא נשלח לאף אחד.</p>
+        <p><strong>הערות והצעות לתיקון</strong><br>נשמח לכל הערה: מה לא ברור, מה חסר ומה כדאי לתקן.<br><span>נתן טאייב</span> · <a class="contact" dir="ltr" href="tel:+972586667780">058-666-7780</a> · <a class="contact" dir="ltr" href="mailto:natan.taieb@gmail.com">natan.taieb@gmail.com</a></p>
         ${NATIVE ? "" : `<p>להתקנה: בתפריט הדפדפן (⋮) בוחרים ״הוספה למסך הבית״.</p>${/Android/i.test(navigator.userAgent) ? `<a class="link" href="https://github.com/nrt613/maayan/releases/latest/download/maayan.apk" target="_blank" rel="noopener">${I("download", 15)}אפליקציית אנדרואיד עם התראות</a>` : ""}`}</section>
     </aside></div>`;
   }
@@ -781,7 +782,7 @@
     const close = `<button class="icon-btn" data-act="close-modal" aria-label="סגירה">${I("x")}</button>`;
     if (m.kind === "event") {
       const f = m.form, needsResult = ["hefsek", "bedikah", "question"].includes(f.type), other = !QUICK_TYPES.some(q => q[0] === f.type);
-      const HELP = { question: "שאלה לבירור נשמרת ומופיעה בנקודות לבירור. היא אינה הופכת לווסת.", restart: "רישום הוראה להתחיל ספירה חדשה בתוך תקופת הנידה.", intimacy: "משמש בסיס לחישוב כשנבחרה שיטת ארבעה ימים ממועד היחסים.", hefsek: "הפסק סמוך לשקיעה או לפני סוף ההמתנה יסומן לבירור.", manual: "עונה שנקבעה לפי הוראה אישית. אינה נוצרת מהחישוב.", flow: "השעה חשובה: אחרי השקיעה זה כבר היום העברי הבא." };
+      const HELP = { question: "שאלה לבירור נשמרת ומופיעה בנקודות לבירור. היא אינה הופכת לווסת.", restart: "רישום הוראה להתחיל ספירה חדשה בתוך תקופת הנידה.", intimacy: "משמש בסיס לחישוב כשנבחרה שיטת ארבעה ימים ממועד היחסים.", hefsek: "הפסק בשקיעה או אחריה, או לפני סוף ההמתנה, יסומן לבירור.", manual: "עונה שנקבעה לפי הוראה אישית. אינה נוצרת מהחישוב.", flow: "השעה חשובה: אחרי השקיעה זה כבר היום העברי הבא." };
       let hebHint = ""; if (M.validISO(f.date)) hebHint = `${hebrew(f.date)} · עד השקיעה`;
       return `<div class="m-h"><h2 id="m-title">${m.editing ? "עריכת רישום" : "רישום חדש"}</h2>${close}</div>
       <form id="event-form" class="stack-s">
@@ -792,6 +793,7 @@
         <label class="field" for="e-city">מקום<select id="e-city" name="cityId">${placeOptions(state(), f.cityId)}</select></label>
         ${f.type === "manual" ? `<label class="field" for="e-onah">עונה<select id="e-onah" name="onah" required><option value="" ${f.onah ? "" : "selected"} disabled>בחירה</option><option value="day"${f.onah === "day" ? " selected" : ""}>יום · מהזריחה עד השקיעה</option><option value="night"${f.onah === "night" ? " selected" : ""}>לילה · מהשקיעה הקודמת עד הזריחה</option></select></label>` : ""}
         ${needsResult ? `<label class="field" for="e-result">תוצאה<select id="e-result" name="result"><option value="clear"${f.result === "clear" ? " selected" : ""}>נקייה</option><option value="uncertain"${f.result === "uncertain" ? " selected" : ""}>ממתינה לבירור</option><option value="bleeding"${f.result === "bleeding" ? " selected" : ""}>לא נקייה</option></select></label>` : ""}
+        ${f.type === "hefsek" ? `<div id="e-hef" class="stack-s" aria-live="polite">${hefHint(f)}</div>` : ""}
         ${f.type === "flow" ? `<label class="toggle wake" for="e-wake"><span><strong>לא ידוע מתי התחיל (מצאתי בקימה או בבדיקה)</strong><small>לא חובה. מעיין תחשוש לשתי העונות של היום ותסמן ״יש לשאול רב״.</small></span><input id="e-wake" name="foundOnWaking" type="checkbox"${f.foundOnWaking ? " checked" : ""}></label>` : ""}
         <label class="field" for="e-note"><span>הערה <span class="opt">לא חובה</span></span><textarea id="e-note" name="note" rows="2" maxlength="2000">${esc(f.note)}</textarea></label>
         <details class="adv"${f.authorityNote ? " open" : ""}><summary>הוראה אישית שקיבלת${I("left", 14)}</summary><label class="field" for="e-auth">תיעוד ההוראה<textarea id="e-auth" name="authorityNote" rows="2" maxlength="1000" placeholder="מי הורה, מתי ומה נאמר">${esc(f.authorityNote)}</textarea></label></details>
@@ -800,6 +802,12 @@
         ${m.confirmDelete ? `<div class="confirm"><p>למחוק את הרישום? כל המועדים יחושבו מחדש.</p><div class="row-btns"><button type="button" class="btn danger" data-act="delete-yes">מחיקה</button><button type="button" class="btn ghost" data-act="delete-no">ביטול</button></div></div>`
           : `<div class="m-actions"><button class="btn" type="submit">${I("check", 17)}שמירה</button><button type="button" class="btn ghost" data-act="close-modal">ביטול</button>${m.editing ? `<button type="button" class="icon-btn danger push" data-act="delete" aria-label="מחיקת רישום">${I("trash", 19)}</button>` : ""}</div>`}
       </form>`;
+    }
+    if (m.kind === "hefsek-after") {
+      const noFlow = m.issues.codes.includes("no-flow");
+      return `<div class="m-h"><h2 id="m-title">ההפסק נשמר, אבל הספירה עוד לא התחילה</h2>${close}</div>
+        <div class="stack-s">${hefBoxes(hefIssueLines(m.ev, m.issues))}<p class="fine">${esc("אם הרב הורה שההפסק תקף, אפשר לציין זאת כאן, והספירה תתחיל.")}</p></div>
+        <div class="m-actions">${noFlow ? `<button class="btn" data-act="hef-add-flow">${I("droplet", 17)}הוספת תחילת וסת</button>` : ""}<button class="btn${noFlow ? " ghost" : ""}" data-act="hef-fix">${I("pencil", 17)}תיקון ההפסק</button><button class="btn ghost" data-act="hef-ruling">${I("scale", 17)}לפי הוראת הרב: ההפסק תקף</button><button class="btn ghost" data-act="close-modal">לא עכשיו</button></div>`;
     }
     if (m.kind === "quick") {
       const ctxd = currentContext(state(), now()).date, d = m.date;
@@ -874,12 +882,36 @@
     return "";
   }
   const QUICK_TYPES = [["flow", "droplet"], ["hefsek", "hefsek"], ["bedikah", "bedikah"], ["mikvah", "mikvah"]];
+  /** למה הפסק שנרשם לא מתחיל ספירה, כשורות הסבר (HTML מוכן). אותו נוסח בטופס, לפני שמירה, ובחלון שאחריה. */
+  function hefIssueLines(f, r) {
+    const out = [];
+    if (r.codes.includes("near")) out.push(esc("ההפסק נרשם סמוך מאוד לשקיעה, ולא סומן שנעשה לפני השקיעה, ולכן הספירה לא מתחילה."));
+    if (r.codes.includes("late")) {
+      const when = f.time >= "12:00" ? sunsetOf(f) : "";
+      out.push(esc(when ? `שעת ההפסק היא אחרי השקיעה (השקיעה: ${when}), ולכן הספירה לא מתחילה. אם ההפסק נעשה לפני השקיעה, תקני את השעה.` : "שעת ההפסק היא בלילה, ולכן הספירה לא מתחילה. אם ההפסק נעשה לפני השקיעה, תקני את השעה."));
+    }
+    if (r.codes.includes("no-flow")) out.push(esc("לא נרשמה תחילת וסת לפני ההפסק, ולכן אין ממה לחשב. קודם רושמים את תחילת הווסת."));
+    if (r.codes.includes("early")) out.push(r.earliest ? `${esc("ההפסק נרשם לפני סוף ימי ההמתנה, ולכן הספירה לא מתחילה. ההפסק המוקדם:")} <span class="hebdate">${esc(hebrew(r.earliest))}</span>` : esc("לא ניתן לקבוע את המועד המוקדם להפסק, ולכן הספירה לא מתחילה. כדאי לבדוק את רישום תחילת הווסת."));
+    return out;
+  }
+  function sunsetOf(f) { try { const s = M.stamp(f); return s.sun.sunset ? timeInZone(s.sun.sunset, M.city(f.cityId).tz) : ""; } catch { return ""; } }
+  const hefBoxes = lines => lines.map(t => `<div class="warn-box">${I("info", 16)}<p>${t}</p></div>`).join("");
+  /** בטופס: בשלוש הדקות שלפני השקיעה שואלים אם ההפסק נעשה לפני השקיעה (הוראה, כסלו תשפ״ז), ומתחת ההסברים האחרים */
+  function hefHint(f) {
+    if (f.type !== "hefsek") return "";
+    const r = M.hefsekIssues(state(), f, now());
+    const ask = r.near ? `<label class="toggle wake" for="e-bss"><span><strong>ההפסק נעשה לפני השקיעה</strong><small>${esc(`השעה שנרשמה סמוכה מאוד לשקיעה (השקיעה: ${sunsetOf(f)}). מסמנים אם ההפסק נעשה לפני השקיעה.`)}</small></span><input id="e-bss" name="beforeSunset" type="checkbox"${f.beforeSunset ? " checked" : ""}></label>` : "";
+    const lines = hefIssueLines(f, { ...r, codes: r.codes.filter(c => c !== "near") });
+    return ask + hefBoxes(lines) + (lines.length ? `<p class="fine">${esc("אם הרב הורה שההפסק תקף, מתעדים זאת למטה, ב״הוראה אישית שקיבלת״, והספירה תתחיל.")}</p>` : "");
+  }
+  function refreshHefHint() { const box = $("#e-hef"); if (!box) return; box.innerHTML = hefHint(readEventForm()); L.dom(box); }
   function openEvent(opts = {}) {
     const st = state(), ctx = currentContext(st, now());
     const date = opts.date || ctx.date, c = opts.date ? atLocation(st, date) : ctx.city;
     const form = opts.event ? { ...opts.event } : { id: M.uuid(), type: opts.type || (opts.date && opts.date > ctx.date ? "manual" : "flow"), date, time: timeInZone(now(), c.tz), cityId: c.id, result: "clear", note: "", authorityNote: "", createdAt: new Date().toISOString() };
     app.modal = { kind: "event", form, editing: !!opts.event, error: "", confirmDelete: false };
     if (opts.other) form.type = "note";
+    if (opts.blankDate) form.date = ""; // בלי ניחוש: האישה בוחרת את התאריך
     renderModal();
   }
   function readEventForm() {
@@ -888,6 +920,7 @@
     f.result = fd.has("result") ? String(fd.get("result")) : f.result;
     f.onah = fd.has("onah") ? String(fd.get("onah")) || undefined : f.onah;
     if ($("#e-wake")) f.foundOnWaking = fd.has("foundOnWaking");
+    if ($("#e-bss")) f.beforeSunset = fd.has("beforeSunset");
     return f;
   }
   function textModal(title, intro, text, file) { app.modal = { kind: "text", title, intro, text, file }; renderModal(); }
@@ -1001,6 +1034,10 @@
       case "start-personal": markSeen(); app.modal = needsMethod() ? onboardModal() : null; renderModal(); return go("today");
       case "start-demo": markSeen(); app.modal = null; Object.assign(app, { mode: "demo", sandbox: M.demoState(realNow()) }); return go("today");
       case "start-review": markSeen(); app.modal = null; return go("review");
+      case "hef-fix": return openEvent({ event: app.modal.ev });
+      // שאלת רב לא עוצרת את החישוב: האישה מציינת שהרב הורה שההפסק תקף, וזה נשמר ברישום כהוראה אישית
+      case "hef-ruling": try { const ev = { ...app.modal.ev, authorityNote: app.modal.ev.authorityNote || L.t("הרב הורה שההפסק תקף") }; app.modal = null; commit({ ...st, events: [...st.events.filter(x => x.id !== ev.id), ev] }); renderModal(); } catch (err) { toast(err.message); } return;
+      case "hef-add-flow": return openEvent({ type: "flow", blankDate: true });
       case "delete": app.modal.form = readEventForm(); app.modal.confirmDelete = true; return renderModal();
       case "delete-no": app.modal.confirmDelete = false; return renderModal();
       case "delete-yes": try { const id = app.modal.form.id; app.modal = null; commitUndoable({ ...st, events: st.events.filter(x => x.id !== id) }, "הרישום נמחק"); } catch (err) { toast(err.message); } return;
@@ -1038,7 +1075,8 @@
     else if (t.dataset.quickset) { const st = state(); try { commit({ ...st, settings: { ...st.settings, [t.dataset.quickset]: t.checked } }); } catch (err) { toast(err.message); } }
     else if (t.id === "filter") { app.filter = t.value; render(); }
     else if (t.id === "e-type") { app.modal.form = readEventForm(); renderModal(); $("#e-type")?.focus(); }
-    else if (t.id === "e-date") { const h = $("#e-heb"); if (h) h.textContent = M.validISO(t.value) ? L.t(`${hebrew(t.value)} · עד השקיעה`) : ""; }
+    else if (t.id === "e-date") { const h = $("#e-heb"); if (h) h.textContent = M.validISO(t.value) ? L.t(`${hebrew(t.value)} · עד השקיעה`) : ""; refreshHefHint(); }
+    else if (t.form?.id === "event-form" && ["e-time", "e-city", "e-result", "e-auth", "e-bss"].includes(t.id)) refreshHefHint();
     else if (t.id === "lk-on") { const on = t.checked; t.checked = !on; app.modal = { kind: on ? "pin-set" : "pin-off", change: false, error: "" }; renderModal(); }
     else if (t.id === "lk-after") { saveLockCfg({ after: Number(t.value) || 0 }); toast("נשמר במכשיר"); }
     else if (t.id === "lk-secure") { saveLockCfg({ secure: t.checked }); syncSecure(); toast("נשמר במכשיר"); }
@@ -1067,7 +1105,7 @@
   }
   // פתיחה וסגירה של אזור שנשמר פתוח גם אחרי ציור מחדש (data-keep)
   document.addEventListener("toggle", e => { const k = e.target.dataset?.keep; if (k) { if (e.target.open) app.keep.add(k); else app.keep.delete(k); } }, true);
-  document.addEventListener("input", e => { if (e.target.id === "q") { app.query = e.target.value; render(); } });
+  document.addEventListener("input", e => { if (e.target.id === "q") { app.query = e.target.value; render(); } else if (["e-time", "e-date", "e-auth"].includes(e.target.id)) refreshHefHint(); });
   document.addEventListener("submit", async e => {
     e.preventDefault();
     const f = e.target, st = state();
@@ -1075,8 +1113,15 @@
       const ev = readEventForm();
       if (ev.type !== "manual") delete ev.onah;
       if (ev.type === "flow") ev.foundOnWaking = !!ev.foundOnWaking; else delete ev.foundOnWaking;
+      // ״נעשה לפני השקיעה״ נשמר רק בהפסק בשלוש הדקות שלפני השקיעה, ורק כשסומן
+      if (!(ev.type === "hefsek" && ev.beforeSunset === true && M.hefsekIssues(st, ev, now()).near)) delete ev.beforeSunset;
       if (!["hefsek", "bedikah", "question"].includes(ev.type)) ev.result = "clear";
-      try { commit({ ...st, events: [...st.events.filter(x => x.id !== ev.id), ev] }); app.modal = null; renderModal(); }
+      try {
+        commit({ ...st, events: [...st.events.filter(x => x.id !== ev.id), ev] });
+        const issues = ev.type === "hefsek" ? M.hefsekIssues(state(), ev, now()) : { codes: [] };
+        if (issues.codes.length) { app.toast = ""; app.toastAction = null; renderToast(); } // ההודעה ״נשמר״ הייתה מכסה את הכפתור הראשון
+        app.modal = issues.codes.length ? { kind: "hefsek-after", ev, issues } : null; renderModal();
+      }
       catch (err) { app.modal.form = ev; app.modal.error = err.message; renderModal(); }
     } else if (f.id === "settings-form") { saveSettings(f); } else if (f.id === "trip-form") {
       const fd = new FormData(f);
