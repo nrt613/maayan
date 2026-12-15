@@ -608,6 +608,7 @@
         <button class="btn ghost full" data-go="review">${I("flask", 17)}מסך הבודקים</button></section>
       <section class="card about"><div class="card-h">${I("spring")}<div><h3>על מעיין</h3><p>גרסה \u2066${APP_VERSION}\u2069 · מנוע \u2066${M.ENGINE_VERSION}\u2069</p></div></div>
         <p>האפליקציה חינמית ופועלת כולה בטלפון, בלי חשבון ובלי שרת. שום מידע לא נשלח לאף אחד.</p>
+        <p><strong>הערות והצעות לתיקון</strong><br>נשמח לכל הערה: מה לא ברור, מה חסר ומה כדאי לתקן.<br><span>נתן טאייב</span> · <a class="contact" dir="ltr" href="tel:+972586667780">058-666-7780</a> · <a class="contact" dir="ltr" href="mailto:natan.taieb@gmail.com">natan.taieb@gmail.com</a></p>
         ${NATIVE ? "" : `<p>להתקנה: בתפריט הדפדפן (⋮) בוחרים ״הוספה למסך הבית״.</p>${/Android/i.test(navigator.userAgent) ? `<a class="link" href="https://github.com/nrt613/maayan/releases/latest/download/maayan.apk" target="_blank" rel="noopener">${I("download", 15)}אפליקציית אנדרואיד עם התראות</a>` : ""}`}</section>
     </aside></div>`;
   }
@@ -805,8 +806,8 @@
     if (m.kind === "hefsek-after") {
       const noFlow = m.issues.codes.includes("no-flow");
       return `<div class="m-h"><h2 id="m-title">ההפסק נשמר, אבל הספירה עוד לא התחילה</h2>${close}</div>
-        <div class="stack-s">${hefBoxes(hefIssueLines(m.ev, m.issues))}</div>
-        <div class="m-actions">${noFlow ? `<button class="btn" data-act="hef-add-flow">${I("droplet", 17)}הוספת תחילת וסת</button>` : ""}<button class="btn${noFlow ? " ghost" : ""}" data-act="hef-fix">${I("pencil", 17)}תיקון ההפסק</button><button class="btn ghost" data-act="close-modal">לא עכשיו</button></div>`;
+        <div class="stack-s">${hefBoxes(hefIssueLines(m.ev, m.issues))}<p class="fine">${esc("אם הרב הורה שההפסק תקף, אפשר לציין זאת כאן, והספירה תתחיל.")}</p></div>
+        <div class="m-actions">${noFlow ? `<button class="btn" data-act="hef-add-flow">${I("droplet", 17)}הוספת תחילת וסת</button>` : ""}<button class="btn${noFlow ? " ghost" : ""}" data-act="hef-fix">${I("pencil", 17)}תיקון ההפסק</button><button class="btn ghost" data-act="hef-ruling">${I("scale", 17)}לפי הוראת הרב: ההפסק תקף</button><button class="btn ghost" data-act="close-modal">לא עכשיו</button></div>`;
     }
     if (m.kind === "quick") {
       const ctxd = currentContext(state(), now()).date, d = m.date;
@@ -900,7 +901,8 @@
     if (f.type !== "hefsek") return "";
     const r = M.hefsekIssues(state(), f, now());
     const ask = r.near ? `<label class="toggle wake" for="e-bss"><span><strong>ההפסק נעשה לפני השקיעה</strong><small>${esc(`השעה שנרשמה סמוכה מאוד לשקיעה (השקיעה: ${sunsetOf(f)}). מסמנים אם ההפסק נעשה לפני השקיעה.`)}</small></span><input id="e-bss" name="beforeSunset" type="checkbox"${f.beforeSunset ? " checked" : ""}></label>` : "";
-    return ask + hefBoxes(hefIssueLines(f, { ...r, codes: r.codes.filter(c => c !== "near") }));
+    const lines = hefIssueLines(f, { ...r, codes: r.codes.filter(c => c !== "near") });
+    return ask + hefBoxes(lines) + (lines.length ? `<p class="fine">${esc("אם הרב הורה שההפסק תקף, מתעדים זאת למטה, ב״הוראה אישית שקיבלת״, והספירה תתחיל.")}</p>` : "");
   }
   function refreshHefHint() { const box = $("#e-hef"); if (!box) return; box.innerHTML = hefHint(readEventForm()); L.dom(box); }
   function openEvent(opts = {}) {
@@ -1033,6 +1035,8 @@
       case "start-demo": markSeen(); app.modal = null; Object.assign(app, { mode: "demo", sandbox: M.demoState(realNow()) }); return go("today");
       case "start-review": markSeen(); app.modal = null; return go("review");
       case "hef-fix": return openEvent({ event: app.modal.ev });
+      // שאלת רב לא עוצרת את החישוב: האישה מציינת שהרב הורה שההפסק תקף, וזה נשמר ברישום כהוראה אישית
+      case "hef-ruling": try { const ev = { ...app.modal.ev, authorityNote: app.modal.ev.authorityNote || L.t("הרב הורה שההפסק תקף") }; app.modal = null; commit({ ...st, events: [...st.events.filter(x => x.id !== ev.id), ev] }); renderModal(); } catch (err) { toast(err.message); } return;
       case "hef-add-flow": return openEvent({ type: "flow", blankDate: true });
       case "delete": app.modal.form = readEventForm(); app.modal.confirmDelete = true; return renderModal();
       case "delete-no": app.modal.confirmDelete = false; return renderModal();

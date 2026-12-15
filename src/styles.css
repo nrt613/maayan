@@ -395,6 +395,8 @@ a.action { text-decoration: none; }
 .action.danger strong { color: var(--danger); }
 .action:disabled { opacity: .45; }
 .about p { color: var(--muted); font-size: 14.5px; }
+.about p strong { color: var(--ink); }
+.about .contact { color: var(--accent); font-weight: 600; text-decoration: none; white-space: nowrap; unicode-bidi: isolate; }
 .hint { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: var(--lilac-soft); color: #4b3a8a; font-size: 14px; }
 .hint .ic { margin-top: 2px; }
 .err { padding: 12px 14px; border-radius: 14px; background: var(--danger-soft); color: var(--danger); font-size: 14.5px; }

@@ -470,13 +470,21 @@ const Maayan = (() => {
     const base = state.events.some(x => x.id !== ev.id && (x.type === "flow" || x.type === "restart") && x.date <= ev.date);
     if ((codes.includes("late") || codes.includes("near")) && !base && !codes.includes("no-flow")) codes.push("no-flow");
     const documented = !!(ev.authorityNote && ev.authorityNote.trim());
-    return { codes: documented ? codes.filter(c => c === "late" || c === "near") : codes, earliest: r.earliestHefsek, near };
+    return { codes: documented ? [] : codes, earliest: r.earliestHefsek, near };
   }
   /** הפסק בשלוש הדקות שלפני השקיעה: הרישום סמוך לגבול העונה, אבל לפני רגע השקיעה. */
   const nearBeforeSunset = s => s.onah === "day" && !!s.sun.sunset && s.instant < s.sun.sunset && s.uncertain && !!s.alt && s.alt.abs === s.abs + 1;
   /** הפסק לפני השקיעה: בעונת היום ולפני רגע השקיעה, ולא בזמן מסופק. בשלוש הדקות שלפני השקיעה ההפסק תקף
    *  כשהאישה סימנה שנעשה לפני השקיעה (הוראה, כסלו תשפ״ז); בלי הסימון הוא נשאר לבירור. ספק סמוך לזריחה אינו מתקבל. */
   const hefsekBeforeSunset = x => x.s.onah === "day" && !!x.s.sun.sunset && x.s.instant < x.s.sun.sunset && (!x.s.uncertain || (nearBeforeSunset(x.s) && x.e.beforeSunset === true));
+  /** ההפסק כפי שהוא נספר. לפני השקיעה: כמות שהוא. אחרי השקיעה או בזמן מסופק: רק כשתועדה הוראה אישית, ואז ליום שהסתיים
+   *  (הוראה, כסלו תשפ״ז: שאלת רב אינה עוצרת את החישוב; מעיין אינה מכריעה, והאישה מתעדת את ההוראה). אחרת null. */
+  function hefsekCounted(x, nf) {
+    if (hefsekBeforeSunset(x)) return x;
+    if (!(x.e.authorityNote && x.e.authorityNote.trim())) return null;
+    const dayAbs = x.s.onah === "day" ? x.s.abs : x.s.abs - 1, ds = sun(fromAbs(dayAbs), city(x.e.cityId), nf);
+    return { e: x.e, s: { ...x.s, abs: dayAbs, onah: "day", ordinal: 2 * dayAbs + 1, uncertain: false, sun: ds }, ruling: true };
+  }
   function onahWindow(abs, onah, c, degrees = 8.5) {
     const date = fromAbs(abs), s = sun(date, c, degrees), prior = sun(addDays(date, -1), c, degrees);
     return { start: onah === "day" ? s.sunrise : prior.sunset, end: onah === "day" ? s.sunset : s.sunrise, date: onah === "day" ? date : addDays(date, -1) };
@@ -626,7 +634,7 @@ const Maayan = (() => {
         if (e.type === "flow" && e.foundOnWaking) { s.waking = true; if (!s.alt) s.alt = { abs: s.abs, onah: s.onah === "day" ? "night" : "day", ordinal: 2 * s.abs + (s.onah === "day" ? 0 : 1) }; }
         if (s.instant > now && e.type !== "manual" && e.type !== "note") { review(`future-${e.id}`, "רישום עתידי", "אירוע שטרם התרחש אינו משמש כחישוב בפועל.", [e.id]); continue; }
         stamped.push({ e, s });
-        if (s.uncertain && ["flow", "hefsek", "restart", "bedikah"].includes(e.type) && !(e.type === "bedikah" && bedikahInDay({ e, s })) && !(e.type === "hefsek" && hefsekBeforeSunset({ e, s }))) review(`boundary-${e.id}`, "רישום סמוך לגבול היום או העונה", bhs && e.type === "flow" ? "הראייה הייתה סמוך לשקיעה או לזריחה, או בין השקיעה לצאת הכוכבים. מעיין חוששת לשתי העונות, וההמתנה נספרת מהיום המאוחר." : "נשמרו השעה והמקום. שיוך האירוע דורש בירור, והוא לא משמש לבדו לחישוב ודאי.", [e.id]);
+        if (s.uncertain && ["flow", "hefsek", "restart", "bedikah"].includes(e.type) && !(e.type === "bedikah" && bedikahInDay({ e, s })) && !(e.type === "hefsek" && !!hefsekCounted({ e, s }, nf))) review(`boundary-${e.id}`, "רישום סמוך לגבול היום או העונה", bhs && e.type === "flow" ? "הראייה הייתה סמוך לשקיעה או לזריחה, או בין השקיעה לצאת הכוכבים. מעיין חוששת לשתי העונות, וההמתנה נספרת מהיום המאוחר." : "נשמרו השעה והמקום. שיוך האירוע דורש בירור, והוא לא משמש לבדו לחישוב ודאי.", [e.id]);
         if (e.type === "question" || e.result === "uncertain") review(`question-${e.id}`, "רישום שממתין לבירור", e.note || "שאלה על דימום או מראה אינה הופכת אוטומטית לווסת או להפסק תקף.", [e.id]);
       } catch (err) {
         if (e.type === "flow" || e.type === "restart") {
@@ -637,6 +645,8 @@ const Maayan = (() => {
       }
     }
     stamped.sort((a, b) => a.s.instant - b.s.instant);
+    /** הפסקים נקיים שנספרים (לפני השקיעה, או לפי הוראה אישית מתועדת), בשיוך שלפיו הם נספרים */
+    const countedHefseks = stamped.filter(x => x.e.type === "hefsek" && x.e.result === "clear").map(x => hefsekCounted(x, nf)).filter(Boolean);
     const recordedFlows = stamped.filter(x => x.e.type === "flow");
     const natural = recordedFlows.filter(x => x.e.result !== "uncertain");
     const flows = bhs ? natural : natural.filter(x => !x.s.uncertain);
@@ -690,11 +700,15 @@ const Maayan = (() => {
         if (ds.sunset && limit && raw.s.instant >= ds.sunset - 3 * 60000 && raw.s.instant < limit) { h = { e: raw.e, s: { ...raw.s, abs: dayAbs, onah: "day", ordinal: 2 * dayAbs + 1, uncertain: false, sun: ds } }; bedieved = true; }
       }
       // הפסק לכתחילה: בעונת היום של היום העברי שלו, לפני השקיעה (בשלוש הדקות שלפניה, רק עם סימון). הפסק בלילה (גם אחרי חצות) אינו לפני השקיעה של שום יום.
-      const beforeSunset = bedieved || hefsekBeforeSunset(h);
-      if (!beforeSunset) { review(`hefsek-late-${h.e.id}`, "זמן ההפסק דורש בירור", "אין להתחיל ספירה אוטומטית מהפסק שנרשם אחרי השקיעה או בזמן מסופק.", [h.e.id]); continue; }
+      // אחרי השקיעה או בזמן מסופק, עם הוראה אישית מתועדת: נספר ליום שהסתיים, עם ציון גלוי
+      const ruled = bedieved || hefsekBeforeSunset(h) ? null : hefsekCounted(h, nf);
+      if (ruled) h = ruled;
+      const beforeSunset = bedieved || !!ruled || hefsekBeforeSunset(h);
+      if (!beforeSunset) { review(`hefsek-late-${h.e.id}`, "זמן ההפסק דורש בירור", "אין להתחיל ספירה אוטומטית מהפסק שנרשם אחרי השקיעה או בזמן מסופק. אם הרב הורה שההפסק תקף, מתעדים זאת ברישום כהוראה אישית.", [h.e.id]); continue; }
       if (!latestNiddah) { review(`hefsek-no-flow-${h.e.id}`, "חסר רישום תחילת התקופה", "נשמר ההפסק, אך חסרים נתוני הבסיס להמתנה. אפשר לתעד הוראה אישית.", [h.e.id]); if (!h.e.authorityNote) continue; }
       if ((!earliestHefsek || fromAbs(h.s.abs) < earliestHefsek) && !h.e.authorityNote) { review(`hefsek-early-${h.e.id}`, "הפסק לפני מועד ההמתנה המחושב", "המערכת אינה משנה את ההמתנה ללא תיעוד הוראה אישית.", [h.e.id]); continue; }
       if (bedieved) review(`hefsek-bedieved-${h.e.id}`, "הפסק סמוך לשקיעה או אחריה — תקף בדיעבד לפי השיטה שנבחרה", "לפי הרב עובדיה יוסף הפסק עד 13.5 דקות זמניות אחרי השקיעה תקף בדיעבד, ונספר ליום שהסתיים. לכתחילה עושים את ההפסק לפני השקיעה. כדאי לוודא עם הרב.", [h.e.id]);
+      if (ruled) review(`hefsek-ruling-${h.e.id}`, "ההפסק נספר לפי הוראה אישית", "שעת ההפסק שנרשמה היא אחרי השקיעה או בזמן מסופק. לפי ההוראה האישית שתועדה, ההפסק נספר ליום שהסתיים.", [h.e.id]);
       validHefsek = h;
     }
     const checks = {};
@@ -821,7 +835,7 @@ const Maayan = (() => {
           let value, alts = [];
           if (state.settings.haflagah === "days") { value = b.s.abs - a.s.abs + 1; for (const ra of readings(a)) for (const rb of readings(b)) alts.push(rb.abs - ra.abs + 1); }
           else {
-            const h = stamped.filter(x => x.e.type === "hefsek" && x.e.result === "clear" && hefsekBeforeSunset(x) && x.s.instant > a.s.instant && x.s.instant < b.s.instant && (x.s.abs >= a.s.abs + 4 || !!x.e.authorityNote)).at(-1);
+            const h = countedHefseks.filter(x => x.s.instant > a.s.instant && x.s.instant < b.s.instant && (x.s.abs >= a.s.abs + 4 || !!x.e.authorityNote)).at(-1);
             if (h) { value = b.s.ordinal - (2 * h.s.abs + 1); alts = readings(b).map(r => r.ordinal - (2 * h.s.abs + 1)); }
             else review(`chabad-hefsek-${b.e.id}`, "חסר הפסק לחישוב הפלגה בחב״ד", "חישוב זה דורש את ההפסק הקודם ולא רק שתי התחלות וסת.", [a.e.id, b.e.id]);
           }
@@ -871,7 +885,7 @@ const Maayan = (() => {
           }
         }
         // בשיטת חב״ד המועד החדש נספר מההפסק שאחרי הראייה האחרונה — גם אחרי שכבר טבלה
-        const chabadBase = state.settings.haflagah !== "chabad-onot" ? undefined : validHefsek || (latestMikvah && latestMikvah.s.instant > last.s.instant ? stamped.filter(x => x.e.type === "hefsek" && x.e.result === "clear" && hefsekBeforeSunset(x) && x.s.instant > last.s.instant && x.s.instant < latestMikvah.s.instant && (x.s.abs >= last.s.abs + 4 || !!x.e.authorityNote)).at(-1) : undefined);
+        const chabadBase = state.settings.haflagah !== "chabad-onot" ? undefined : validHefsek || (latestMikvah && latestMikvah.s.instant > last.s.instant ? countedHefseks.filter(x => x.s.instant > last.s.instant && x.s.instant < latestMikvah.s.instant && (x.s.abs >= last.s.abs + 4 || !!x.e.authorityNote)).at(-1) : undefined);
         if (state.settings.haflagah === "chabad-onot" && intervals.length && !chabadBase) review("chabad-no-current-hefsek", "הפלגת חב״ד תחושב אחרי ההפסק", "בשיטה זו המועד נספר מההפסק שאחרי הראייה האחרונה. כשיירשם הפסק נקי יופיע המועד.", [last.e.id]);
         const seenInterval = new Set();
         for (const interval of intervals) for (const v of [interval.value, ...interval.alts]) {
