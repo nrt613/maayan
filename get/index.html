@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מעיין – יומן טהרת המשפחה</title>
+<meta name="description" content="מעיין: יומן טהרת המשפחה. חינם, פרטי, בלי פרסומות.">
+<meta property="og:title" content="מעיין – יומן טהרת המשפחה">
+<meta property="og:description" content="חינם, פרטי, בלי פרסומות. הכול נשאר בטלפון.">
+<meta property="og:image" content="https://nrt613.github.io/maayan/icons/icon-512.png">
+<link rel="icon" href="../icons/icon-192.png">
+<style>
+@font-face{font-family:Rubik;src:url("../fonts/rubik-hebrew.woff2") format("woff2");font-weight:300 900;unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+FB1D-FB4F}
+@font-face{font-family:Rubik;src:url("../fonts/rubik-latin.woff2") format("woff2");font-weight:300 900;unicode-range:U+0000-00FF,U+2000-206F}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:Rubik,system-ui,sans-serif;color:#2a1030;background:radial-gradient(70% 50% at 90% 0%,#fbe1ec,transparent 70%),radial-gradient(70% 50% at 0% 100%,#ebe3ff,transparent 70%),#fbf8f9;display:flex;justify-content:center;padding:40px 20px}
+main{width:100%;max-width:420px;text-align:center}
+img.ic{width:104px;height:104px;border-radius:24px;box-shadow:0 16px 40px rgb(184 51 106 / .3)}
+h1{font-size:40px;margin:18px 0 4px;color:#8e2452;font-weight:800}
+p.sub{font-size:18px;margin:0 0 6px;font-weight:500}
+p.tag{font-size:15px;margin:0 0 26px;color:#6b6270}
+a.btn{display:block;padding:16px 18px;border-radius:16px;font-size:18px;font-weight:700;text-decoration:none;margin:12px 0}
+a.main{background:linear-gradient(135deg,#e2457f,#b8206f 55%,#7a2590);color:#fff;box-shadow:0 10px 26px rgb(184 32 111 / .3)}
+a.alt{background:#fff;color:#8e2452;border:2px solid #e9c9d8}
+.box{background:#fff;border-radius:18px;padding:18px 20px;margin:18px 0;text-align:start;box-shadow:0 6px 22px rgb(60 10 50 / .08)}
+.box b{display:block;font-size:17px;margin-bottom:8px;color:#8e2452}
+.box ol{margin:0;padding-inline-start:22px;font-size:16px;line-height:1.6}
+small{display:block;margin-top:22px;font-size:13px;color:#6b6270;line-height:1.5}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <img class="ic" src="../icons/icon-192.png" alt="">
+  <h1 id="t-name">מעיין</h1>
+  <p class="sub" id="t-sub">יומן טהרת המשפחה</p>
+  <p class="tag" id="t-tag">חינם · פרטי · בלי פרסומות</p>
+
+  <a class="btn main" id="b-play" href="https://play.google.com/store/apps/details?id=io.github.nrt613.maayan">להורדה מ-Google Play</a>
+  <div class="box" id="ios" hidden>
+    <b id="t-ios">באייפון</b>
+    <ol>
+      <li id="t-i1">פותחים את הדף הזה ב-Safari.</li>
+      <li id="t-i2">לוחצים על "פתיחת מעיין" למטה.</li>
+      <li id="t-i3">לוחצים על כפתור השיתוף ובוחרים "הוסף למסך הבית".</li>
+    </ol>
+  </div>
+  <a class="btn alt" id="b-web" href="../">פתיחת מעיין בדפדפן</a>
+  <small id="t-note">הכול נשאר במכשיר בלבד. מעיין אינה פוסקת הלכה; בכל ספק שואלים רב.</small>
+</main>
+<script>
+(function () {
+  var T = {
+    en: { dir: "ltr", name: "Maayan", sub: "Taharat hamishpacha calendar", tag: "Free · Private · No ads", play: "Get it on Google Play", web: "Open Maayan in the browser", webIos: "Open Maayan", ios: "On iPhone", i1: "Open this page in Safari.", i2: "Tap “Open Maayan” below.", i3: "Tap the Share button and choose “Add to Home Screen”.", note: "Everything stays on the device. Maayan does not give halachic rulings; for any doubt, ask a rabbi." },
+    fr: { dir: "ltr", name: "Maayan", sub: "Calendrier de pureté familiale", tag: "Gratuit · Privé · Sans publicité", play: "Télécharger sur Google Play", web: "Ouvrir Maayan dans le navigateur", webIos: "Ouvrir Maayan", ios: "Sur iPhone", i1: "Ouvrez cette page dans Safari.", i2: "Appuyez sur « Ouvrir Maayan » ci-dessous.", i3: "Appuyez sur le bouton Partager, puis « Sur l'écran d'accueil ».", note: "Tout reste sur l'appareil. Maayan ne rend pas de décision halakhique ; en cas de doute, on consulte un rav." },
+    es: { dir: "ltr", name: "Maayan", sub: "Calendario de pureza familiar", tag: "Gratis · Privado · Sin anuncios", play: "Descargar en Google Play", web: "Abrir Maayan en el navegador", webIos: "Abrir Maayan", ios: "En iPhone", i1: "Abra esta página en Safari.", i2: "Toque «Abrir Maayan» abajo.", i3: "Toque el botón Compartir y elija «Añadir a pantalla de inicio».", note: "Todo queda en el dispositivo. Maayan no dicta halajá; ante cualquier duda, se consulta a un rabino." }
+  };
+  var q = new URLSearchParams(location.search);
+  var lang = (q.get("l") || navigator.language || "he").slice(0, 2).toLowerCase();
+  var ua = navigator.userAgent || "";
+  var isAndroid = /Android/i.test(ua);
+  var isIos = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var src = (q.get("s") || "").replace(/[^a-z0-9_-]/gi, "").slice(0, 30);
+  var play = "https://play.google.com/store/apps/details?id=io.github.nrt613.maayan" + (T[lang] ? "&hl=" + lang : "") + (src ? "&referrer=" + encodeURIComponent("utm_source=" + src + "&utm_medium=link") : "");
+  var $ = function (id) { return document.getElementById(id); };
+  $("b-play").href = play;
+  var t = T[lang];
+  if (t) {
+    document.documentElement.lang = lang; document.documentElement.dir = t.dir;
+    $("t-name").textContent = t.name; $("t-sub").textContent = t.sub; $("t-tag").textContent = t.tag;
+    $("b-play").textContent = t.play; $("b-web").textContent = isIos ? t.webIos : t.web;
+    $("t-ios").textContent = t.ios; $("t-i1").textContent = t.i1; $("t-i2").textContent = t.i2; $("t-i3").textContent = t.i3; $("t-note").textContent = t.note;
+    document.title = t.name + " – " + t.sub;
+  } else if (isIos) { $("b-web").textContent = "פתיחת מעיין"; }
+  if (isIos) { $("ios").hidden = false; $("b-play").hidden = true; $("b-web").className = "btn main"; }
+  if (isAndroid && !q.has("stay")) location.replace(play);
+})();
+</script>
+</body>
+</html>
