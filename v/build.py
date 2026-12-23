@@ -19,7 +19,7 @@ L = {
   more=["עונת החודש, הפלגה ועונה בינונית, לפי המנהג שבוחרים: ספרדי, אשכנזי או חב״ד", "אפשר לשנות כל הגדרה לפי הוראת הרב",
         "זמני שקיעה וצאת הכוכבים לפי המקום שלך, כולל נסיעות", "נעילה בקוד, בטביעת אצבע או בזיהוי פנים",
         "רשימת הכנות לטבילה", "גיבוי מוצפן בסיסמה והעברה לטלפון אחר", "וידג׳ט דיסקרטי למסך הבית באנדרואיד", "עברית, אנגלית, צרפתית וספרדית"],
-  v_h="דקה אחת על מעיין",
+  v_h="דקה אחת על מעיין", v_alt="הסרטון לא מתנגן? פתיחה במסך מלא",
   p_h="היומן שלך נשאר אצלך", p="אין חשבון ואין שרת. מעיין לא שולחת מידע לאף אחד, לא מגבה לענן ולא מציגה פרסומות. אפשר למחוק את כל הנתונים בלחיצה אחת.",
   r_h="מעיין אינה פוסקת הלכה", r="מעיין היא כלי עזר לרישום ולתכנון. במקום של ספק היא מסמנת ״יש לשאול רב״ ואינה מכריעה. בכל שאלה פונים לרב. ההתראות תלויות בהגדרות הטלפון ועלולות להתעכב, ולכן אין להסתמך עליהן לבדן.",
   q_h="שאלות נפוצות",
@@ -48,7 +48,7 @@ L = {
   more=["Veset ha’hodech, haflaga et ona beinonit, selon la coutume choisie : séfarade, ashkénaze ou ‘Habad", "Chaque réglage peut être modifié selon la décision de votre Rav",
         "Heures du coucher du soleil et de la sortie des étoiles selon votre lieu, voyages compris", "Verrouillage par code, empreinte ou reconnaissance faciale",
         "Liste de préparation au mikvé", "Sauvegarde chiffrée par mot de passe et transfert vers un autre téléphone", "Widget discret pour l’écran d’accueil sur Android", "Français, hébreu, anglais et espagnol"],
-  v_h="Maayan en une minute",
+  v_h="Maayan en une minute", v_alt="La vidéo ne démarre pas ? L’ouvrir en plein écran",
   p_h="Votre carnet reste chez vous", p="Pas de compte, pas de serveur. Maayan n’envoie aucune information à personne, ne sauvegarde rien dans le cloud et n’affiche aucune publicité. Toutes les données s’effacent en un geste.",
   r_h="Maayan ne remplace pas un Rav", r="Maayan est un outil de suivi et de planification. En cas de doute, l’application indique « Demander à un Rav » et ne tranche pas. Pour toute question, on consulte un Rav. Les notifications dépendent des réglages du téléphone et peuvent être retardées : il ne faut pas s’y fier uniquement.",
   q_h="Questions fréquentes",
@@ -77,7 +77,7 @@ L = {
   more=["Veset hachodesh, haflagah and onah beinonit, following the custom you choose: Sephardi, Ashkenazi or Chabad", "Any setting can be adjusted per your rabbi's ruling",
         "Sunset and nightfall for your location, including trips", "Lock with a PIN, fingerprint or face recognition",
         "Mikveh preparation checklist", "Password-encrypted backup and transfer to a new phone", "Discreet home-screen widget on Android", "English, Hebrew, French and Spanish"],
-  v_h="Maayan in one minute",
+  v_h="Maayan in one minute", v_alt="Video not playing? Open it full screen",
   p_h="Your diary stays with you", p="No account and no server. Maayan sends nothing to anyone, is not backed up to the cloud and shows no ads. You can delete all your data with one tap.",
   r_h="Maayan does not issue halachic rulings", r="Maayan is a tool for keeping records and planning. Where there is doubt it shows “Ask a rabbi” and does not decide. For any question, consult a rabbi. Notifications depend on your phone's settings and may be delayed, so do not rely on them alone.",
   q_h="Common questions",
@@ -167,6 +167,7 @@ section{padding-block:60px}
 .video .wrap{display:grid;gap:28px;justify-items:center;text-align:center}
 .video video{width:min(330px,82vw);aspect-ratio:9/16;border-radius:var(--r-m);background:#7a2590}
 
+.vlink{color:var(--on);font-size:1rem;padding-block:10px}
 .privacy{background:var(--band)}
 .privacy h2{font-size:clamp(2rem,7.5vw,3.5rem);color:var(--plum);max-width:14em}
 .privacy p{font-size:1.2rem;max-width:34em;margin-top:20px}
@@ -235,7 +236,7 @@ def page(lang, t):
     feats = "".join(f'<div class="feat"><div class="shot"><img src="../media/shot-{lang}-{i}.jpg" alt="" width="600" height="1067"></div><div><h3>{e(h)}</h3><p>{e(p)}</p></div></div>' for i, (h, p) in enumerate(t["feats"], 1))
     more = "".join(f"<li>{e(x)}</li>" for x in t["more"])
     faq = "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in t["faq"])
-    video = f'<section class="video"><div class="wrap"><h2>{e(t["v_h"])}</h2><video controls playsinline preload="none" poster="../media/poster-{lang}.jpg" src="../media/maayan-{lang}.mp4"></video></div></section>' if t["v_h"] else ""
+    video = f'<section class="video"><div class="wrap"><h2>{e(t["v_h"])}</h2><video controls playsinline preload="metadata" poster="../media/poster-{lang}.jpg"><source src="../media/maayan-{lang}.mp4" type="video/mp4"></video><a class="vlink" href="../media/maayan-{lang}.mp4">{e(t["v_alt"])}</a></div></section>' if t["v_h"] else ""
     topics = "".join(f"<option>{e(x)}</option>" for x in t["topics"])
     cfg = json.dumps(dict(url=url, share=t["s_text"], copied=t["copied"], need=t["c_need"], phone=PHONE, mail=MAIL, pre=t["pre"]), ensure_ascii=False).replace("<", "\\u003c")
     return f'''<!doctype html>
