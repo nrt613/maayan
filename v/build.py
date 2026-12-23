@@ -1,0 +1,312 @@
+#!/usr/bin/env python3
+"""Builds the public site pages v/<lang>/index.html. Run: python3 v/build.py"""
+import html, json, os
+HERE = os.path.dirname(os.path.abspath(__file__))
+PHONE = "972586667780"; PHONE_SHOW = "058-666-7780"; MAIL = "natan.taieb@gmail.com"
+BASE = "https://nrt613.github.io/maayan"
+
+L = {
+"he": dict(dir="rtl", name="מעיין", title="מעיין – יומן טהרת המשפחה",
+  desc="חינם, פרטי, בלי פרסומות. הכול נשאר בטלפון.",
+  nav=["מה יש במעיין", "פרטיות", "שאלות", "יצירת קשר"], get="להורדה בחינם",
+  h1="יומן טהרת המשפחה, פרטי לגמרי", lede="מעיין רושמת, מחשבת ומזכירה: הפסק טהרה, שבעה נקיים, ליל הטבילה ועונות הפרישה. בחינם, בלי פרסומות, והכול נשאר בטלפון שלך.",
+  store="Google Play לאנדרואיד", iphone="באייפון: נפתח בספארי ומתווסף למסך הבית",
+  f_h="מה יש במעיין",
+  feats=[("היום במבט אחד", "איזה יום בשבעה הנקיים, מה הבדיקה הבאה ומתי. בלי לספור ובלי לחשב לבד."),
+         ("לוח עברי ולועזי", "ימי הראייה, השבעה הנקיים, ליל הטבילה ועונות הפרישה מסומנים על לוח אחד."),
+         ("תזכורות דיסקרטיות", "לבדיקות, להפסק טהרה ולעונות. ההתראה נקראת ״תזכורת אישית״, בלי אף מילה מזהה.")],
+  more_h="ועוד",
+  more=["עונת החודש, הפלגה ועונה בינונית, לפי המנהג שבוחרים: ספרדי, אשכנזי או חב״ד", "אפשר לשנות כל הגדרה לפי הוראת הרב",
+        "זמני שקיעה וצאת הכוכבים לפי המקום שלך, כולל נסיעות", "נעילה בקוד, בטביעת אצבע או בזיהוי פנים",
+        "רשימת הכנות לטבילה", "גיבוי מוצפן בסיסמה והעברה לטלפון אחר", "וידג׳ט דיסקרטי למסך הבית באנדרואיד", "עברית, אנגלית, צרפתית וספרדית"],
+  v_h="דקה אחת על מעיין",
+  p_h="היומן שלך נשאר אצלך", p="אין חשבון ואין שרת. מעיין לא שולחת מידע לאף אחד, לא מגבה לענן ולא מציגה פרסומות. אפשר למחוק את כל הנתונים בלחיצה אחת.",
+  r_h="מעיין אינה פוסקת הלכה", r="מעיין היא כלי עזר לרישום ולתכנון. במקום של ספק היא מסמנת ״יש לשאול רב״ ואינה מכריעה. בכל שאלה פונים לרב. ההתראות תלויות בהגדרות הטלפון ועלולות להתעכב, ולכן אין להסתמך עליהן לבדן.",
+  q_h="שאלות נפוצות",
+  faq=[("זה באמת בחינם?", "כן. אין תשלום, אין רכישות בתוך האפליקציה ואין פרסומות."),
+       ("יש גרסה לאייפון?", "כן, דרך הדפדפן: פותחים את מעיין בספארי, לוחצים על כפתור השיתוף ובוחרים ״הוספה למסך הבית״. כפתור ההורדה בדף הזה מראה את השלבים."),
+       ("באילו שפות?", "עברית, אנגלית, צרפתית וספרדית."),
+       ("מי רואה את מה שאני רושמת?", "אף אחד. הרישומים נשמרים רק בטלפון שלך, ואפשר לנעול את האפליקציה בקוד."),
+       ("מה קורה כשמחליפים טלפון?", "יוצרים באפליקציה קובץ גיבוי מוצפן בסיסמה, ופותחים אותו בטלפון החדש."),
+       ("מצאתי טעות או שחסר משהו", "נשמח לשמוע. אפשר לכתוב בטופס שבתחתית הדף.")],
+  s_h="רוצה לספר על מעיין?", s="בלניות, מדריכות כלות וכל מי שמלווה נשים: אפשר לשלוח את הדף הזה בלחיצה.",
+  s_btn="שיתוף בוואטסאפ", s_copy="העתקת הקישור", copied="הקישור הועתק", s_text="מעיין – יומן טהרת המשפחה. חינם, פרטי, בלי פרסומות:",
+  c_h="יצירת קשר", c="הערה, שאלה, הצעה לתיקון או רצון לעזור בהפצה. כותבים כאן, וההודעה נפתחת מוכנה בוואטסאפ או במייל.",
+  c_name="שם (לא חובה)", c_topic="נושא", topics=["הערה או הצעה לתיקון", "שאלה על האפליקציה", "רוצה לעזור בהפצה", "אחר"],
+  c_msg="ההודעה", c_wa="שליחה בוואטסאפ", c_mail="שליחה במייל", c_need="כדאי לכתוב כמה מילים לפני השליחה.", c_direct="או ישירות:", owner="נתן טאייב",
+  foot_priv="מדיניות פרטיות", foot_app="פתיחת מעיין בדפדפן", pre="מעיין"),
+"fr": dict(dir="ltr", name="Maayan", title="Maayan – Pureté familiale",
+  desc="Application gratuite, sans publicité. Tout reste sur le téléphone.",
+  nav=["Fonctions", "Confidentialité", "Questions", "Contact"], get="Télécharger gratuitement",
+  h1="Le carnet de pureté familiale, entièrement privé", lede="Maayan note, calcule et rappelle : hefsek tahara, sept jours propres, soir du mikvé et onot de séparation. Gratuit, sans publicité, et tout reste sur votre téléphone.",
+  store="Google Play pour Android", iphone="Sur iPhone : s’ouvre dans Safari et s’ajoute à l’écran d’accueil",
+  f_h="Ce que fait Maayan",
+  feats=[("La journée en un coup d’œil", "Le jour en cours des sept jours propres, la prochaine bedika et son heure. Sans compter ni calculer soi-même."),
+         ("Calendrier hébraïque et civil", "Les jours de niddah, les sept jours propres, le soir du mikvé et les onot de séparation sur un seul calendrier."),
+         ("Rappels discrets", "Pour les bedikot, le hefsek tahara et les onot. La notification s’intitule « Rappel personnel », sans aucun mot révélateur.")],
+  more_h="Et aussi",
+  more=["Veset ha’hodech, haflaga et ona beinonit, selon la coutume choisie : séfarade, ashkénaze ou ‘Habad", "Chaque réglage peut être modifié selon la décision de votre Rav",
+        "Heures du coucher du soleil et de la sortie des étoiles selon votre lieu, voyages compris", "Verrouillage par code, empreinte ou reconnaissance faciale",
+        "Liste de préparation au mikvé", "Sauvegarde chiffrée par mot de passe et transfert vers un autre téléphone", "Widget discret pour l’écran d’accueil sur Android", "Français, hébreu, anglais et espagnol"],
+  v_h="Maayan en une minute",
+  p_h="Votre carnet reste chez vous", p="Pas de compte, pas de serveur. Maayan n’envoie aucune information à personne, ne sauvegarde rien dans le cloud et n’affiche aucune publicité. Toutes les données s’effacent en un geste.",
+  r_h="Maayan ne remplace pas un Rav", r="Maayan est un outil de suivi et de planification. En cas de doute, l’application indique « Demander à un Rav » et ne tranche pas. Pour toute question, on consulte un Rav. Les notifications dépendent des réglages du téléphone et peuvent être retardées : il ne faut pas s’y fier uniquement.",
+  q_h="Questions fréquentes",
+  faq=[("Est-ce vraiment gratuit ?", "Oui. Aucun paiement, aucun achat dans l’application, aucune publicité."),
+       ("Existe-t-il une version iPhone ?", "Oui, par le navigateur : on ouvre Maayan dans Safari, on touche le bouton Partager, puis « Sur l’écran d’accueil ». Le bouton de téléchargement de cette page montre les étapes."),
+       ("En quelles langues ?", "Français, hébreu, anglais et espagnol."),
+       ("Qui voit ce que je note ?", "Personne. Les données restent uniquement sur votre téléphone, et l’application peut être verrouillée par un code."),
+       ("Et si je change de téléphone ?", "On crée dans l’application un fichier de sauvegarde chiffré par mot de passe, puis on l’ouvre sur le nouveau téléphone."),
+       ("J’ai trouvé une erreur ou il manque quelque chose", "Écrivez-nous avec le formulaire en bas de page.")],
+  s_h="Faire connaître Maayan", s="Responsables de mikvé, madrikhot kala et toute personne qui accompagne des femmes : cette page se partage en un geste.",
+  s_btn="Partager sur WhatsApp", s_copy="Copier le lien", copied="Lien copié", s_text="Maayan – carnet de pureté familiale. Gratuit, privé, sans publicité :",
+  c_h="Contact", c="Une remarque, une question, une correction à proposer ou l’envie d’aider à faire connaître l’application. Écrivez ici : le message s’ouvre, prêt à envoyer, dans WhatsApp ou par e-mail.",
+  c_name="Nom (facultatif)", c_topic="Sujet", topics=["Remarque ou correction", "Question sur l’application", "Je souhaite aider à la diffuser", "Autre"],
+  c_msg="Message", c_wa="Envoyer par WhatsApp", c_mail="Envoyer par e-mail", c_need="Écrivez quelques mots avant d’envoyer.", c_direct="Ou directement :", owner="Natan Taieb",
+  foot_priv="Politique de confidentialité", foot_app="Ouvrir Maayan dans le navigateur", pre="Maayan"),
+"en": dict(dir="ltr", name="Maayan", title="Maayan – Taharat HaMishpacha diary",
+  desc="Free, private, no ads. Everything stays on your phone.",
+  nav=["Features", "Privacy", "Questions", "Contact"], get="Download free",
+  h1="A family-purity diary that stays completely private", lede="Maayan logs, calculates and reminds: hefsek tahara, the seven clean days, mikveh night and onot perisha. Free, with no ads, and everything stays on your phone.",
+  store="Google Play for Android", iphone="On iPhone: opens in Safari and is added to the Home Screen",
+  f_h="What Maayan does",
+  feats=[("Today at a glance", "Which of the seven clean days it is, the next bedikah and its time. No counting or calculating by hand."),
+         ("Hebrew and civil calendar", "Niddah days, the seven clean days, mikveh night and onot perisha, all marked on one calendar."),
+         ("Discreet reminders", "For bedikot, hefsek tahara and onot. The notification reads “Personal reminder”, with no identifying word.")],
+  more_h="Also included",
+  more=["Veset hachodesh, haflagah and onah beinonit, following the custom you choose: Sephardi, Ashkenazi or Chabad", "Any setting can be adjusted per your rabbi's ruling",
+        "Sunset and nightfall for your location, including trips", "Lock with a PIN, fingerprint or face recognition",
+        "Mikveh preparation checklist", "Password-encrypted backup and transfer to a new phone", "Discreet home-screen widget on Android", "English, Hebrew, French and Spanish"],
+  v_h="", 
+  p_h="Your diary stays with you", p="No account and no server. Maayan sends nothing to anyone, is not backed up to the cloud and shows no ads. You can delete all your data with one tap.",
+  r_h="Maayan does not issue halachic rulings", r="Maayan is a tool for keeping records and planning. Where there is doubt it shows “Ask a rabbi” and does not decide. For any question, consult a rabbi. Notifications depend on your phone's settings and may be delayed, so do not rely on them alone.",
+  q_h="Common questions",
+  faq=[("Is it really free?", "Yes. No payment, no in-app purchases and no ads."),
+       ("Is there an iPhone version?", "Yes, through the browser: open Maayan in Safari, tap the Share button and choose “Add to Home Screen”. The download button on this page shows the steps."),
+       ("Which languages?", "English, Hebrew, French and Spanish."),
+       ("Who can see what I log?", "No one. Your records are kept only on your phone, and the app can be locked with a PIN."),
+       ("What if I change phones?", "Create a password-encrypted backup file in the app and open it on the new phone."),
+       ("I found a mistake or something is missing", "Please write to us with the form at the bottom of this page.")],
+  s_h="Help others find Maayan", s="Mikveh attendants, kallah teachers and anyone who guides women: this page can be shared in one tap.",
+  s_btn="Share on WhatsApp", s_copy="Copy link", copied="Link copied", s_text="Maayan – a taharat hamishpacha diary. Free, private, no ads:",
+  c_h="Contact", c="A comment, a question, a correction to suggest or an offer to help spread the word. Write here and the message opens, ready to send, in WhatsApp or email.",
+  c_name="Name (optional)", c_topic="Subject", topics=["Comment or correction", "Question about the app", "I would like to help share it", "Other"],
+  c_msg="Message", c_wa="Send by WhatsApp", c_mail="Send by email", c_need="Please write a few words before sending.", c_direct="Or directly:", owner="Natan Taieb",
+  foot_priv="Privacy policy", foot_app="Open Maayan in the browser", pre="Maayan"),
+}
+NAMES = {"he": "עברית", "fr": "Français", "en": "English"}
+e = html.escape
+
+CSS = r'''
+/* Direction: "the spring". Brand plum on tinted paper; the one loud element is the hero, where the phone rises out of water rings. Everything after it is quiet. */
+@font-face{font-family:Rubik;src:url("../../fonts/rubik-hebrew.woff2") format("woff2");font-weight:300 900;font-display:swap;unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+FB1D-FB4F}
+@font-face{font-family:Rubik;src:url("../../fonts/rubik-latin.woff2") format("woff2");font-weight:300 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F}
+:root{--paper:oklch(98% 0.008 350);--band:oklch(95.5% 0.018 350);--ink:oklch(24% 0.05 340);--mute:oklch(45% 0.04 340);--line:oklch(88% 0.02 350);
+ --plum:oklch(40% 0.14 355);--deep:oklch(27% 0.1 340);--on:oklch(98% 0.01 350);--onmute:oklch(88% 0.04 350);
+ --r-s:10px;--r-m:18px;--r-l:36px;--z-bar:10}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{margin:0;font-family:Rubik,system-ui,sans-serif;font-weight:400;font-size:17px;line-height:1.7;color:var(--ink);background:var(--paper)}
+[dir=ltr] body,body[dir=ltr]{line-height:1.6}
+img,video{max-width:100%;display:block}
+a{color:var(--plum)}
+h1,h2,h3{margin:0;line-height:1.15;font-weight:800;text-wrap:balance}
+h1{font-size:clamp(2.2rem,8.5vw,3.9rem)}
+h2{font-size:clamp(1.7rem,5.5vw,2.5rem)}
+h3{font-size:1.3rem}
+p{margin:0}
+.wrap{max-width:1080px;margin-inline:auto;padding-inline:20px}
+:focus-visible{outline:3px solid var(--plum);outline-offset:3px;border-radius:4px}
+.hero :focus-visible,.video :focus-visible{outline-color:var(--on)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 26px;border-radius:var(--r-m);font:inherit;font-weight:700;font-size:1.08rem;text-decoration:none;border:2px solid transparent;cursor:pointer;transition:transform .15s ease-out}
+.btn:active{transform:scale(.97)}
+.btn.light{background:var(--on);color:var(--deep)}
+.btn.dark{background:var(--plum);color:var(--on)}
+.btn.line{background:transparent;color:var(--plum);border-color:var(--plum)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+
+.bar{position:sticky;top:0;z-index:var(--z-bar);background:var(--paper);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:14px;min-height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.25rem;color:var(--plum);text-decoration:none;margin-inline-end:auto}
+.brand img{width:36px;height:36px;border-radius:9px}
+.bar nav{display:none;gap:22px}
+.bar nav a{color:var(--ink);text-decoration:none;font-weight:500}
+.bar .btn{min-height:44px;padding:8px 16px;font-size:1rem}
+.langs{display:flex;gap:2px}
+.langs a{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;color:var(--mute);text-decoration:none;font-size:.9rem;font-weight:500}
+.langs a[aria-current]{color:var(--plum);font-weight:800}
+@media (min-width:900px){.bar nav{display:flex}}
+@media (max-width:420px){.bar .btn{display:none}}
+
+.hero{background:var(--deep);color:var(--on);overflow:hidden;position:relative}
+.hero .wrap{display:grid;gap:36px;padding-block:52px 0;position:relative}
+.hero p.lede{font-size:1.15rem;color:var(--onmute);max-width:32em;margin-top:18px}
+.cta{margin-top:26px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.cta small{color:var(--onmute);font-size:.92rem;line-height:1.5}
+.stage{position:relative;display:flex;justify-content:center;min-height:380px}
+.rings{position:absolute;inset-inline:-40%;bottom:-150px;height:420px;pointer-events:none}
+.rings i{position:absolute;left:50%;top:50%;border:1.5px solid oklch(80% 0.1 350 / .32);border-radius:50%;transform:translate(-50%,-50%)}
+.rings i:nth-child(1){width:42%;height:22%}.rings i:nth-child(2){width:62%;height:38%}.rings i:nth-child(3){width:82%;height:58%}.rings i:nth-child(4){width:104%;height:82%}
+.phone{position:relative;width:min(270px,70vw);border-radius:var(--r-l) var(--r-l) 0 0;border:9px solid oklch(16% 0.04 340);border-bottom:0;overflow:hidden;background:#fff;margin-bottom:-2px}
+.phone img{width:100%;height:auto;aspect-ratio:600/900;object-fit:cover;object-position:top}
+@media (min-width:860px){.hero .wrap{grid-template-columns:1.15fr .85fr;align-items:end;padding-block:84px 0}.hero .copy{padding-bottom:84px}.stage{min-height:480px}.phone{width:310px}}
+
+section{padding-block:60px}
+@media (min-width:860px){section{padding-block:104px}}
+.feat{display:grid;gap:26px;align-items:center;padding-block:28px}
+.feat .shot{justify-self:center;width:min(250px,66vw);border-radius:28px;border:7px solid var(--ink);overflow:hidden;background:#fff}
+.feat .shot img{width:100%;height:auto;aspect-ratio:600/1000;object-fit:cover;object-position:top}
+.feat p{color:var(--mute);margin-top:10px;max-width:30em;font-size:1.08rem}
+@media (min-width:760px){.feat{grid-template-columns:1fr 1fr;gap:64px;padding-block:44px}.feat:nth-of-type(even) .shot{order:2}}
+.more{margin-top:44px;border-top:2px solid var(--ink);padding-top:26px}
+.more ul{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:0 44px}
+.more li{padding-block:13px;border-bottom:1px solid var(--line)}
+@media (min-width:760px){.more ul{grid-template-columns:1fr 1fr}}
+
+.video{background:var(--deep);color:var(--on)}
+.video .wrap{display:grid;gap:28px;justify-items:center;text-align:center}
+.video video{width:min(330px,82vw);aspect-ratio:9/16;border-radius:var(--r-m);background:oklch(20% 0.08 340)}
+
+.privacy{background:var(--band)}
+.privacy h2{font-size:clamp(2rem,7.5vw,3.5rem);color:var(--plum);max-width:14em}
+.privacy p{font-size:1.2rem;max-width:34em;margin-top:20px}
+.rav{border-inline-start:5px solid var(--plum);padding-inline-start:20px;margin-top:52px;max-width:40em}
+.rav h3{margin-bottom:8px}
+.rav p{color:var(--mute);font-size:1rem}
+
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding-block:18px;min-height:52px;list-style:none;display:flex;justify-content:space-between;gap:16px;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:1.5rem;font-weight:400;color:var(--plum);line-height:1}
+.faq details[open] summary::after{content:"–"}
+.faq details p{padding-bottom:20px;color:var(--mute);max-width:38em}
+.faq h2{margin-bottom:18px}
+
+.share{background:var(--band)}
+.share p{max-width:34em;margin-top:12px}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px;align-items:center}
+.status{color:var(--mute);font-size:.95rem}
+
+.contact .wrap{display:grid;gap:30px}
+.contact p.intro{color:var(--mute);margin-top:12px;max-width:34em}
+form{display:grid;gap:16px;max-width:560px}
+label{display:grid;gap:6px;font-weight:500}
+input,select,textarea{font:inherit;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:var(--r-s);padding:12px 14px;min-height:50px;width:100%}
+textarea{min-height:150px;resize:vertical}
+.err{color:oklch(45% 0.17 25);font-weight:500;min-height:1.5em}
+.direct{color:var(--mute);font-size:1rem}
+.direct a{display:inline-block;padding-block:8px;margin-inline-end:14px}
+@media (min-width:860px){.contact .wrap{grid-template-columns:.8fr 1.2fr;gap:64px}}
+
+footer{border-top:1px solid var(--line);padding-block:30px 44px;color:var(--mute);font-size:.95rem}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 26px;align-items:center}
+footer a{color:var(--mute);padding-block:10px}
+'''
+
+JS = r'''
+(function(){
+var C=__CFG__,$=function(i){return document.getElementById(i)};
+var s=new URLSearchParams(location.search).get("s");
+if(s&&/^[a-z0-9_-]{1,24}$/i.test(s))document.querySelectorAll("a[data-get]").forEach(function(a){a.href+="&s="+s});
+$("wa-share").href="https://wa.me/?text="+encodeURIComponent(C.share+" "+C.url);
+$("copy").addEventListener("click",function(){
+  var done=function(){$("copied").textContent=C.copied};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(C.url).then(done,function(){$("copied").textContent=C.url});
+  else $("copied").textContent=C.url;
+});
+function body(){
+  var m=$("f-msg").value.trim(); if(!m){$("f-err").textContent=C.need;$("f-msg").focus();return null}
+  $("f-err").textContent="";
+  var n=$("f-name").value.trim();
+  return C.pre+" – "+$("f-topic").value+"\n\n"+m+(n?"\n\n"+n:"");
+}
+$("send-wa").addEventListener("click",function(){var b=body();if(b)window.open("https://wa.me/"+C.phone+"?text="+encodeURIComponent(b),"_blank","noopener")});
+$("send-mail").addEventListener("click",function(){var b=body();if(b)location.href="mailto:"+C.mail+"?subject="+encodeURIComponent(C.pre+" – "+$("f-topic").value)+"&body="+encodeURIComponent(b)});
+$("form").addEventListener("submit",function(ev){ev.preventDefault()});
+})();
+'''
+
+def page(lang, t):
+    url = f"{BASE}/v/{lang}/"
+    get = f'../../get/?l={lang}'
+    langs = "".join(f'<a href="../{k}/" lang="{k}"{" aria-current=\"page\"" if k==lang else ""}>{n}</a>' for k, n in NAMES.items())
+    ids = ["features", "privacy", "questions", "contact"]
+    nav = "".join(f'<a href="#{i}">{e(x)}</a>' for i, x in zip(ids, t["nav"]))
+    feats = "".join(f'<div class="feat"><div class="shot"><img src="../media/shot-{lang}-{i}.jpg" alt="" width="600" height="1067"></div><div><h3>{e(h)}</h3><p>{e(p)}</p></div></div>' for i, (h, p) in enumerate(t["feats"], 1))
+    more = "".join(f"<li>{e(x)}</li>" for x in t["more"])
+    faq = "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in t["faq"])
+    video = f'<section class="video"><div class="wrap"><h2>{e(t["v_h"])}</h2><video controls playsinline preload="none" poster="../media/poster-{lang}.jpg" src="../media/maayan-{lang}.mp4"></video></div></section>' if t["v_h"] else ""
+    topics = "".join(f"<option>{e(x)}</option>" for x in t["topics"])
+    cfg = json.dumps(dict(url=url, share=t["s_text"], copied=t["copied"], need=t["c_need"], phone=PHONE, mail=MAIL, pre=t["pre"]), ensure_ascii=False).replace("<", "\\u003c")
+    return f'''<!doctype html>
+<html lang="{lang}" dir="{t["dir"]}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{e(t["title"])}</title>
+<meta name="description" content="{e(t["desc"])}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{e(t["name"])}">
+<meta property="og:title" content="{e(t["title"])}">
+<meta property="og:description" content="{e(t["desc"])}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{BASE}/v/media/card-{lang}.jpg">
+<meta property="og:image:width" content="1024">
+<meta property="og:image:height" content="500">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../icons/icon-192.png">
+<style>{CSS}</style>
+</head>
+<body dir="{t["dir"]}">
+<div class="bar"><div class="wrap">
+  <a class="brand" href="#top"><img src="../../icons/icon-192.png" alt="" width="36" height="36">{e(t["name"])}</a>
+  <nav>{nav}</nav>
+  <div class="langs">{langs}</div>
+  <a class="btn dark" data-get href="{get}">{e(t["get"])}</a>
+</div></div>
+<main id="top">
+<section class="hero" style="padding-block:0"><div class="wrap">
+  <div class="copy">
+    <h1>{e(t["h1"])}</h1>
+    <p class="lede">{e(t["lede"])}</p>
+    <div class="cta"><a class="btn light" data-get href="{get}">{e(t["get"])}</a><small>{e(t["store"])}<br>{e(t["iphone"])}</small></div>
+  </div>
+  <div class="stage"><div class="rings" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="phone"><img src="../media/shot-{lang}-1.jpg" alt="" width="600" height="1067"></div></div>
+</div></section>
+<section id="features"><div class="wrap">
+  <h2>{e(t["f_h"])}</h2>
+  {feats}
+  <div class="more"><h3>{e(t["more_h"])}</h3><ul>{more}</ul></div>
+</div></section>
+{video}
+<section class="privacy" id="privacy"><div class="wrap">
+  <h2>{e(t["p_h"])}</h2><p>{e(t["p"])}</p>
+  <div class="rav"><h3>{e(t["r_h"])}</h3><p>{e(t["r"])}</p></div>
+</div></section>
+<section class="faq" id="questions"><div class="wrap"><h2>{e(t["q_h"])}</h2>{faq}</div></section>
+<section class="share"><div class="wrap">
+  <h2>{e(t["s_h"])}</h2><p>{e(t["s"])}</p>
+  <div class="row"><a class="btn dark" id="wa-share" target="_blank" rel="noopener" href="https://wa.me/">{e(t["s_btn"])}</a><button class="btn line" type="button" id="copy">{e(t["s_copy"])}</button><span class="status" id="copied" role="status"></span></div>
+</div></section>
+<section class="contact" id="contact"><div class="wrap">
+  <div><h2>{e(t["c_h"])}</h2><p class="intro">{e(t["c"])}</p></div>
+  <form id="form" novalidate>
+    <label>{e(t["c_name"])}<input id="f-name" type="text" autocomplete="name" maxlength="80"></label>
+    <label>{e(t["c_topic"])}<select id="f-topic">{topics}</select></label>
+    <label>{e(t["c_msg"])}<textarea id="f-msg" maxlength="2000"></textarea></label>
+    <div class="err" id="f-err" role="alert"></div>
+    <div class="row" style="margin-top:0"><button class="btn dark" type="button" id="send-wa">{e(t["c_wa"])}</button><button class="btn line" type="button" id="send-mail">{e(t["c_mail"])}</button></div>
+    <p class="direct">{e(t["c_direct"])} {e(t["owner"])}<br><a dir="ltr" href="tel:+{PHONE}">{PHONE_SHOW}</a><a dir="ltr" href="mailto:{MAIL}">{MAIL}</a></p>
+  </form>
+</div></section>
+</main>
+<footer><div class="wrap"><span>{e(t["name"])}</span><a href="../../privacy.html">{e(t["foot_priv"])}</a><a href="../../">{e(t["foot_app"])}</a></div></footer>
+<script>{JS.replace("__CFG__", cfg)}</script>
+</body>
+</html>
+'''
+
+for lang, t in L.items():
+    os.makedirs(os.path.join(HERE, lang), exist_ok=True)
+    open(os.path.join(HERE, lang, "index.html"), "w", encoding="utf8").write(page(lang, t))
+    print("built", lang)
