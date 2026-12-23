@@ -77,7 +77,7 @@ L = {
   more=["Veset hachodesh, haflagah and onah beinonit, following the custom you choose: Sephardi, Ashkenazi or Chabad", "Any setting can be adjusted per your rabbi's ruling",
         "Sunset and nightfall for your location, including trips", "Lock with a PIN, fingerprint or face recognition",
         "Mikveh preparation checklist", "Password-encrypted backup and transfer to a new phone", "Discreet home-screen widget on Android", "English, Hebrew, French and Spanish"],
-  v_h="", 
+  v_h="Maayan in one minute",
   p_h="Your diary stays with you", p="No account and no server. Maayan sends nothing to anyone, is not backed up to the cloud and shows no ads. You can delete all your data with one tap.",
   r_h="Maayan does not issue halachic rulings", r="Maayan is a tool for keeping records and planning. Where there is doubt it shows “Ask a rabbi” and does not decide. For any question, consult a rabbi. Notifications depend on your phone's settings and may be delayed, so do not rely on them alone.",
   q_h="Common questions",
