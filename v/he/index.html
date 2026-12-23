@@ -20,7 +20,7 @@
 @font-face{font-family:Rubik;src:url("../../fonts/rubik-hebrew.woff2") format("woff2");font-weight:300 900;font-display:swap;unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+FB1D-FB4F}
 @font-face{font-family:Rubik;src:url("../../fonts/rubik-latin.woff2") format("woff2");font-weight:300 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F}
 :root{--paper:oklch(98% 0.008 350);--band:oklch(95.5% 0.018 350);--ink:oklch(24% 0.05 340);--mute:oklch(45% 0.04 340);--line:oklch(88% 0.02 350);
- --plum:oklch(40% 0.14 355);--deep:oklch(27% 0.1 340);--on:oklch(98% 0.01 350);--onmute:oklch(88% 0.04 350);
+ --plum:#8e2452;--deep:#7a2590;--grad:linear-gradient(135deg,#e2457f,#b8206f 55%,#7a2590);--on:#fff;--onmute:oklch(95% 0.03 350);
  --r-s:10px;--r-m:18px;--r-l:36px;--z-bar:10}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;overflow-x:hidden}
@@ -38,8 +38,8 @@ p{margin:0}
 .hero :focus-visible,.video :focus-visible{outline-color:var(--on)}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 26px;border-radius:var(--r-m);font:inherit;font-weight:700;font-size:1.08rem;text-decoration:none;border:2px solid transparent;cursor:pointer;transition:transform .15s ease-out}
 .btn:active{transform:scale(.97)}
-.btn.light{background:var(--on);color:var(--deep)}
-.btn.dark{background:var(--plum);color:var(--on)}
+.btn.light{background:var(--on);color:var(--plum)}
+.btn.dark{background:var(--grad);color:var(--on)}
 .btn.line{background:transparent;color:var(--plum);border-color:var(--plum)}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
 
@@ -56,16 +56,16 @@ p{margin:0}
 @media (min-width:900px){.bar nav{display:flex}}
 @media (max-width:420px){.bar .btn{display:none}}
 
-.hero{background:var(--deep);color:var(--on);overflow:hidden;position:relative}
+.hero{background:var(--grad);color:var(--on);overflow:hidden;position:relative}
 .hero .wrap{display:grid;gap:36px;padding-block:52px 0;position:relative}
 .hero p.lede{font-size:1.15rem;color:var(--onmute);max-width:32em;margin-top:18px}
 .cta{margin-top:26px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
 .cta small{color:var(--onmute);font-size:.92rem;line-height:1.5}
 .stage{position:relative;display:flex;justify-content:center;min-height:380px}
 .rings{position:absolute;inset-inline:-40%;bottom:-150px;height:420px;pointer-events:none}
-.rings i{position:absolute;left:50%;top:50%;border:1.5px solid oklch(80% 0.1 350 / .32);border-radius:50%;transform:translate(-50%,-50%)}
+.rings i{position:absolute;left:50%;top:50%;border:1.5px solid rgb(255 255 255 / .28);border-radius:50%;transform:translate(-50%,-50%)}
 .rings i:nth-child(1){width:42%;height:22%}.rings i:nth-child(2){width:62%;height:38%}.rings i:nth-child(3){width:82%;height:58%}.rings i:nth-child(4){width:104%;height:82%}
-.phone{position:relative;width:min(270px,70vw);border-radius:var(--r-l) var(--r-l) 0 0;border:9px solid oklch(16% 0.04 340);border-bottom:0;overflow:hidden;background:#fff;margin-bottom:-2px}
+.phone{position:relative;width:min(270px,70vw);border-radius:var(--r-l) var(--r-l) 0 0;border:9px solid #2a1030;border-bottom:0;overflow:hidden;background:#fff;margin-bottom:-2px}
 .phone img{width:100%;height:auto;aspect-ratio:600/900;object-fit:cover;object-position:top}
 @media (min-width:860px){.hero .wrap{grid-template-columns:1.15fr .85fr;align-items:end;padding-block:84px 0}.hero .copy{padding-bottom:84px}.stage{min-height:480px}.phone{width:310px}}
 
@@ -81,9 +81,9 @@ section{padding-block:60px}
 .more li{padding-block:13px;border-bottom:1px solid var(--line)}
 @media (min-width:760px){.more ul{grid-template-columns:1fr 1fr}}
 
-.video{background:var(--deep);color:var(--on)}
+.video{background:var(--grad);color:var(--on)}
 .video .wrap{display:grid;gap:28px;justify-items:center;text-align:center}
-.video video{width:min(330px,82vw);aspect-ratio:9/16;border-radius:var(--r-m);background:oklch(20% 0.08 340)}
+.video video{width:min(330px,82vw);aspect-ratio:9/16;border-radius:var(--r-m);background:#7a2590}
 
 .privacy{background:var(--band)}
 .privacy h2{font-size:clamp(2rem,7.5vw,3.5rem);color:var(--plum);max-width:14em}
