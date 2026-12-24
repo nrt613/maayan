@@ -137,7 +137,7 @@ ul.links span{display:block;color:var(--mute);font-size:.9rem;overflow-wrap:anyw
   <h2 id="letH">המכתב שנשלח</h2>
   <div class="letter" id="letter"></div>
   <div class="sig">
-    <label for="sig">חתימה בסוף ההודעה (לא חובה)</label>
+    <label for="sig">השם שמופיע בהודעה (ריק = נתן / Natan)</label>
     <input id="sig" type="text" autocomplete="off" maxlength="60">
   </div>
   <div class="row2"><button type="button" id="copy">העתקת המכתב</button><span class="sync" id="copyMsg" role="status"></span></div>
@@ -219,7 +219,7 @@ let S={}; try{S=JSON.parse(ls.get('mz.sent')||'{}')||{}}catch{S={}}
 let tab=location.hash==='#israel'?'il':'fr', q='', shown=PAGE, db=null, dbOk=false;
 const saveLocal=()=>ls.set('mz.sent',JSON.stringify(S));
 
-function text(g){return MSG[g]+(sig.trim()?'\n'+sig.trim():'')}
+function text(g){const n=sig.trim();return g==='fr'?`Bonjour, je suis ${n||'Natan'}, d'Israël.\nJ'ai créé Maayan, une application gratuite de pureté familiale, לזיכוי הרבים. Merci de la faire connaître aux femmes qui viennent au mikvé.\n\nhttps://nrt613.github.io/maayan/v/fr/?s=mikve`:`שלום, אני ${n||'נתן'}.\nיצרתי את מעיין, אפליקציה חינמית לטהרת המשפחה, לזיכוי הרבים. אשמח אם היא תגיע לנשים שבאות למקווה.\n\nhttps://nrt613.github.io/maayan/v/he/?s=mikve`}
 function mine(c){return role&&c.p===(role==='a'?0:1)}
 function countToday(){const t=today();let n=0;for(const k in S){const e=S[k];if(e.st==='sent'&&e.by===role&&e.day===t)n++}return n}
 
