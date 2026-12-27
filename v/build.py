@@ -123,6 +123,26 @@ L = {
   c_msg="Mensaje", c_wa="Enviar por WhatsApp", c_mail="Enviar por correo", c_need="Escriba unas palabras antes de enviar.", c_direct="O directamente:", owner="Natan Taieb",
   foot_priv="Política de privacidad", foot_app="Abrir Maayan en el navegador", pre="Maayan"),
 }
+XFAQ = {
+"he": [("מעיין היא גם לוח וסתות?", "כן. מעיין מחשבת ומציגה את עונות הפרישה: עונת החודש, הפלגה ועונה בינונית, לפי המנהג שבוחרים. כל הגדרה אפשר לשנות לפי הוראת הרב."),
+       ("מעיין מחשבת שבעה נקיים וליל טבילה?", "כן. אחרי רישום הפסק טהרה, מעיין מציגה את היום הנוכחי בשבעה הנקיים, מזכירה את הבדיקות ומסמנת את ליל הטבילה בלוח."),
+       ("לאיזה מנהג מעיין מתאימה?", "בכניסה הראשונה בוחרים מנהג: ספרדי, אשכנזי או חב״ד. במקום של ספק מעיין מפנה לשאול רב."),
+       ("מעיין מתאימה לכלה לפני החתונה?", "כן. אפשר להתחיל להשתמש בה כבר בתקופת ההדרכה, ויש בה גם רשימת הכנות לטבילה.")],
+"fr": [("Maayan calcule-t-elle les onot (veset) ?", "Oui. Maayan calcule et affiche les onot de séparation : veset ha’hodech, haflaga et ona beinonit, selon la coutume choisie. Chaque réglage peut être modifié selon la décision de votre Rav."),
+       ("Maayan calcule-t-elle les sept jours propres et le soir du mikvé ?", "Oui. Après le hefsek tahara, Maayan indique le jour en cours des sept jours propres, rappelle les bedikot et marque le soir du mikvé sur le calendrier."),
+       ("Pour quelle coutume ?", "À la première ouverture, on choisit sa coutume : séfarade, ashkénaze ou ‘Habad. En cas de doute, Maayan renvoie vers un Rav."),
+       ("Maayan convient-elle à une kala avant le mariage ?", "Oui. On peut commencer à l’utiliser pendant la préparation au mariage, et elle contient aussi une liste de préparation au mikvé.")],
+"en": [("Is Maayan also a veset (onot) calculator?", "Yes. Maayan calculates and shows the onot perisha: veset hachodesh, haflagah and onah beinonit, following the custom you choose. Any setting can be adjusted per your rabbi's ruling."),
+       ("Does Maayan count the seven clean days and mikvah night?", "Yes. After a hefsek tahara, Maayan shows which of the seven clean days it is, reminds you of the bedikot and marks mikvah night on the calendar."),
+       ("Which customs does Maayan follow?", "On first use you choose your custom: Sephardi, Ashkenazi or Chabad. Where there is doubt, Maayan directs you to ask a rabbi."),
+       ("Is Maayan suitable for a kallah before her wedding?", "Yes. It can be used from the kallah-class stage, and it also includes a mikvah preparation checklist.")],
+"es": [("¿Maayan calcula también las onot (veset)?", "Sí. Maayan calcula y muestra las onot de separación: veset hajódesh, haflagá y oná beinonit, según la costumbre elegida. Cada ajuste se puede cambiar según la indicación de su Rav."),
+       ("¿Maayan cuenta los siete días limpios y la noche de la mikve?", "Sí. Después del hefsek tahará, Maayan muestra qué día de los siete días limpios es, recuerda las bedicot y marca la noche de la mikve en el calendario."),
+       ("¿Para qué costumbre?", "Al abrirla por primera vez se elige la costumbre: sefardí, ashkenazí o Jabad. En caso de duda, Maayan remite a un Rav."),
+       ("¿Maayan sirve para una novia antes de la boda?", "Sí. Se puede empezar a usar durante la preparación para la boda, y también incluye una lista de preparación para la mikve.")],
+}
+for _l in L: L[_l]["faq"] = L[_l]["faq"][:-1] + XFAQ[_l] + L[_l]["faq"][-1:]
+
 NAMES = {"he": "עברית", "fr": "Français", "en": "English", "es": "Español"}
 e = html.escape
 
@@ -283,10 +303,12 @@ SEO = {
        "Aplicación gratuita de taharat hamishpajá: hefsek tahará, siete días limpios, noche de la mikve, onot de separación y recordatorios discretos. Privada, sin publicidad, todo queda en el teléfono.",
        ["aplicación pureza familiar", "calendario de nidá", "calendario mikve", "taharat hamishpajá", "siete días limpios"]),
 }
+KW = {"he": ["אפליקציה לטהרת המשפחה", "אפליקציית טהרת המשפחה", "לוח טהרת המשפחה", "יומן טהרת המשפחה", "לוח טהרה", "לוח וסתות", "חישוב וסתות", "מחשבון וסת", "עונות פרישה", "עונת החודש", "הפלגה", "עונה בינונית", "חישוב שבעה נקיים", "שבעה נקיים", "הפסק טהרה", "בדיקות", "ליל טבילה", "מחשבון ליל טבילה", "לוח מקווה", "מקווה", "נידה", "הלכות נידה", "תזכורת הפסק טהרה", "אפליקציה לכלה", "אפליקציה חינמית", "מעיין אפליקציה", "מנהג ספרדי", "מנהג אשכנזי", "חב״ד"], "fr": ["application pureté familiale", "application taharat hamichpa’ha", "taharat hamichpa’ha", "pureté familiale", "calendrier nidda", "nidda", "niddah", "calendrier mikvé", "mikvé", "mikve", "calcul sept jours propres", "sept jours propres", "hefsek tahara", "bedikot", "soir du mikvé", "onot de séparation", "veset", "calendrier juif femme", "application juive gratuite", "application pour kala", "séfarade", "ashkénaze", "‘Habad", "Maayan application"], "en": ["taharat hamishpacha app", "taharas hamishpacha app", "family purity app", "niddah app", "niddah calendar", "nidda calendar", "mikvah calendar", "mikveh calendar", "mikvah app", "mikveh tracker", "seven clean days calculator", "shiva nekiim", "hefsek tahara", "bedikot", "bedikah reminder", "mikvah night", "onot perisha", "veset calculator", "onah beinonit", "haflagah", "Jewish period tracker", "kallah app", "free Jewish app", "Sephardi", "Ashkenazi", "Chabad", "Maayan app"], "es": ["aplicación pureza familiar", "aplicación taharat hamishpajá", "taharat hamishpajá", "pureza familiar", "calendario de nidá", "nidá", "nida", "calendario mikve", "mikve", "mikvé", "cálculo siete días limpios", "siete días limpios", "hefsek tahará", "bedicot", "noche de la mikve", "onot de separación", "veset", "calendario judío mujer", "aplicación judía gratis", "aplicación para novia", "sefardí", "ashkenazí", "Jabad", "Maayan aplicación"]}
 PLAY = "https://play.google.com/store/apps/details?id=io.github.nrt613.maayan"
 
 def seo_head(lang, t, url):
     title, desc, kw = SEO[lang]
+    kw = KW[lang]
     alts = "".join(f'<link rel="alternate" hreflang="{k}" href="{BASE}/v/{k}/">' for k in L) + f'<link rel="alternate" hreflang="x-default" href="{BASE}/v/en/">'
     app = {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": t["name"], "alternateName": ["Maayan", "מעיין"], "description": desc,
            "applicationCategory": "LifestyleApplication", "operatingSystem": "Android, iOS", "inLanguage": list(L), "url": url, "installUrl": PLAY,
@@ -294,7 +316,7 @@ def seo_head(lang, t, url):
            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}
     faq = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in t["faq"]]}
     ld = "".join('<script type="application/ld+json">' + json.dumps(x, ensure_ascii=False).replace("<", "\\u003c") + "</script>" for x in (app, faq))
-    return f'<title>{e(title)}</title>\n<meta name="description" content="{e(desc)}">\n<link rel="canonical" href="{url}">\n{alts}\n{ld}'
+    return f'<title>{e(title)}</title>\n<meta name="description" content="{e(desc)}">\n<meta name="keywords" content="{e(", ".join(kw))}">\n<link rel="canonical" href="{url}">\n{alts}\n{ld}'
 
 def page(lang, t):
     url = f"{BASE}/v/{lang}/"
@@ -302,7 +324,7 @@ def page(lang, t):
     langs = "".join(f'<a href="../{k}/" lang="{k}"{" aria-current=\"page\"" if k==lang else ""}>{n}</a>' for k, n in NAMES.items())
     ids = ["features", "privacy", "questions", "contact"]
     nav = "".join(f'<a href="#{i}">{e(x)}</a>' for i, x in zip(ids, t["nav"]))
-    feats = "".join(f'<div class="feat"><div class="shot"><img src="../media/shot-{lang}-{i}.jpg" alt="" width="600" height="1067"></div><div><h3>{e(h)}</h3><p>{e(p)}</p></div></div>' for i, (h, p) in enumerate(t["feats"], 1))
+    feats = "".join(f'<div class="feat"><div class="shot"><img src="../media/shot-{lang}-{i}.jpg" alt="{e(t["name"] + " – " + h)}" width="600" height="1067"></div><div><h3>{e(h)}</h3><p>{e(p)}</p></div></div>' for i, (h, p) in enumerate(t["feats"], 1))
     more = "".join(f"<li>{e(x)}</li>" for x in t["more"])
     faq = "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in t["faq"])
     video = f'<section class="video"><div class="wrap"><h2>{e(t["v_h"])}</h2><div class="vbox"><video controls playsinline preload="metadata" poster="../media/poster-{lang}.jpg?v=3"><source src="../media/maayan-{lang}.mp4?v=3" type="video/mp4"></video><button class="vplay" type="button" aria-label="{e(t["v_h"])}"><span></span></button></div><a class="vlink" href="../media/maayan-{lang}.mp4?v=3">{e(t["v_alt"])}</a></div></section>' if t["v_h"] else ""
