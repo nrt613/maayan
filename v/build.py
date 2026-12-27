@@ -269,6 +269,33 @@ $("form").addEventListener("submit",function(ev){ev.preventDefault()});
 })();
 '''
 
+SEO = {
+"he": ("מעיין – אפליקציה לטהרת המשפחה: שבעה נקיים, ליל טבילה ועונות | חינם",
+       "אפליקציה חינמית לטהרת המשפחה: רישום הפסק טהרה ובדיקות, חישוב שבעה נקיים וליל הטבילה, עונות פרישה ותזכורות דיסקרטיות. פרטית, בלי פרסומות, והכול נשאר בטלפון.",
+       ["אפליקציה לטהרת המשפחה", "לוח טהרת המשפחה", "חישוב שבעה נקיים", "ליל טבילה", "עונות פרישה", "לוח וסתות"]),
+"fr": ("Maayan – application gratuite de pureté familiale (nidda, mikvé)",
+       "Application gratuite de taharat hamichpa’ha : hefsek tahara, sept jours propres, soir du mikvé, onot de séparation et rappels discrets. Privée, sans publicité, tout reste sur le téléphone.",
+       ["application pureté familiale", "calendrier nidda", "calendrier mikvé", "taharat hamichpa’ha", "sept jours propres"]),
+"en": ("Maayan – free taharat hamishpacha app: niddah and mikvah calendar",
+       "Free taharat hamishpacha (family purity) app: hefsek tahara, seven clean days, mikvah night, onot perisha and discreet reminders. Private, no ads, everything stays on your phone.",
+       ["taharat hamishpacha app", "niddah calendar", "mikvah calendar", "family purity app", "seven clean days"]),
+"es": ("Maayan – aplicación gratuita de pureza familiar (nidá, mikve)",
+       "Aplicación gratuita de taharat hamishpajá: hefsek tahará, siete días limpios, noche de la mikve, onot de separación y recordatorios discretos. Privada, sin publicidad, todo queda en el teléfono.",
+       ["aplicación pureza familiar", "calendario de nidá", "calendario mikve", "taharat hamishpajá", "siete días limpios"]),
+}
+PLAY = "https://play.google.com/store/apps/details?id=io.github.nrt613.maayan"
+
+def seo_head(lang, t, url):
+    title, desc, kw = SEO[lang]
+    alts = "".join(f'<link rel="alternate" hreflang="{k}" href="{BASE}/v/{k}/">' for k in L) + f'<link rel="alternate" hreflang="x-default" href="{BASE}/v/en/">'
+    app = {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": t["name"], "alternateName": ["Maayan", "מעיין"], "description": desc,
+           "applicationCategory": "LifestyleApplication", "operatingSystem": "Android, iOS", "inLanguage": list(L), "url": url, "installUrl": PLAY,
+           "image": f"{BASE}/v/media/card-{lang}.jpg", "screenshot": [f"{BASE}/v/media/shot-{lang}-{i}.jpg" for i in (1, 2, 3)], "keywords": ", ".join(kw),
+           "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}
+    faq = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in t["faq"]]}
+    ld = "".join('<script type="application/ld+json">' + json.dumps(x, ensure_ascii=False).replace("<", "\\u003c") + "</script>" for x in (app, faq))
+    return f'<title>{e(title)}</title>\n<meta name="description" content="{e(desc)}">\n<link rel="canonical" href="{url}">\n{alts}\n{ld}'
+
 def page(lang, t):
     url = f"{BASE}/v/{lang}/"
     get = f'../../get/?l={lang}'
@@ -286,8 +313,7 @@ def page(lang, t):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{e(t["title"])}</title>
-<meta name="description" content="{e(t["desc"])}">
+{seo_head(lang, t, url)}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{e(t["name"])}">
 <meta property="og:title" content="{e(t["title"])}">
@@ -353,3 +379,11 @@ for lang, t in L.items():
     os.makedirs(os.path.join(HERE, lang), exist_ok=True)
     open(os.path.join(HERE, lang, "index.html"), "w", encoding="utf8").write(page(lang, t))
     print("built", lang)
+
+# מפת האתר למנועי החיפוש
+sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
+for lang in L:
+    sm.append(f"<url><loc>{BASE}/v/{lang}/</loc>" + "".join(f'<xhtml:link rel="alternate" hreflang="{k}" href="{BASE}/v/{k}/"/>' for k in L) + "</url>")
+sm.append("</urlset>")
+open(os.path.join(HERE, "..", "sitemap.xml"), "w", encoding="utf8").write("\n".join(sm) + "\n")
+print("built sitemap.xml")
