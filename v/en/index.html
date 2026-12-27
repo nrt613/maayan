@@ -86,6 +86,13 @@ section{padding-block:60px}
 .video video{width:min(330px,82vw);aspect-ratio:9/16;border-radius:var(--r-m);background:#7a2590}
 
 .vlink{color:var(--on);font-size:1rem;padding-block:10px}
+.vbox{position:relative;display:grid}
+.vplay{position:absolute;inset:0;display:grid;place-items:center;background:none;border:0;cursor:pointer;border-radius:var(--r-m)}
+.vplay span{width:84px;height:84px;border-radius:50%;background:rgba(255,255,255,.94);box-shadow:0 8px 28px rgba(0,0,0,.28);display:grid;place-items:center}
+.vplay span::after{content:"";margin-inline-start:6px;border-style:solid;border-width:16px 0 16px 26px;border-color:transparent transparent transparent #b8206f}
+[dir=rtl] .vplay span::after{margin-inline-start:0;margin-inline-end:-6px}
+.vbox.on .vplay{display:none}
+.vbox.bad+.vlink{font-weight:700;text-decoration:underline;font-size:1.1rem}
 .privacy{background:var(--band)}
 .privacy h2{font-size:clamp(2rem,7.5vw,3.5rem);color:var(--plum);max-width:14em}
 .privacy p{font-size:1.2rem;max-width:34em;margin-top:20px}
@@ -143,7 +150,7 @@ footer a{color:var(--mute);padding-block:10px}
   <div class="feat"><div class="shot"><img src="../media/shot-en-1.jpg" alt="" width="600" height="1067"></div><div><h3>Today at a glance</h3><p>Which of the seven clean days it is, the next bedikah and its time. No counting or calculating by hand.</p></div></div><div class="feat"><div class="shot"><img src="../media/shot-en-2.jpg" alt="" width="600" height="1067"></div><div><h3>Hebrew and civil calendar</h3><p>Niddah days, the seven clean days, mikveh night and onot perisha, all marked on one calendar.</p></div></div><div class="feat"><div class="shot"><img src="../media/shot-en-3.jpg" alt="" width="600" height="1067"></div><div><h3>Discreet reminders</h3><p>For bedikot, hefsek tahara and onot. The notification reads “Personal reminder”, with no identifying word.</p></div></div>
   <div class="more"><h3>Also included</h3><ul><li>Veset hachodesh, haflagah and onah beinonit, following the custom you choose: Sephardi, Ashkenazi or Chabad</li><li>Any setting can be adjusted per your rabbi&#x27;s ruling</li><li>Sunset and nightfall for your location, including trips</li><li>Lock with a PIN, fingerprint or face recognition</li><li>Mikveh preparation checklist</li><li>Password-encrypted backup and transfer to a new phone</li><li>Discreet home-screen widget on Android</li><li>English, Hebrew, French and Spanish</li></ul></div>
 </div></section>
-<section class="video"><div class="wrap"><h2>Maayan in one minute</h2><video controls playsinline preload="metadata" poster="../media/poster-en.jpg"><source src="../media/maayan-en.mp4" type="video/mp4"></video><a class="vlink" href="../media/maayan-en.mp4">Video not playing? Open it full screen</a></div></section>
+<section class="video"><div class="wrap"><h2>Maayan in one minute</h2><div class="vbox"><video controls playsinline preload="metadata" poster="../media/poster-en.jpg?v=3"><source src="../media/maayan-en.mp4?v=3" type="video/mp4"></video><button class="vplay" type="button" aria-label="Maayan in one minute"><span></span></button></div><a class="vlink" href="../media/maayan-en.mp4?v=3">Video not playing? Open it full screen</a></div></section>
 <section class="privacy" id="privacy"><div class="wrap">
   <h2>Your diary stays with you</h2><p>No account and no server. Maayan sends nothing to anyone, is not backed up to the cloud and shows no ads. You can delete all your data with one tap.</p>
   <div class="rav"><h3>Maayan does not issue halachic rulings</h3><p>Maayan is a tool for keeping records and planning. Where there is doubt it shows “Ask a rabbi” and does not decide. For any question, consult a rabbi. Notifications depend on your phone&#x27;s settings and may be delayed, so do not rely on them alone.</p></div>
@@ -167,6 +174,12 @@ footer a{color:var(--mute);padding-block:10px}
 </main>
 <footer><div class="wrap"><span>Maayan</span><a href="../../privacy.html">Privacy policy</a><a href="../../">Open Maayan in the browser</a></div></footer>
 <script>
+(function(){var b=document.querySelector('.vbox');if(!b)return;var v=b.querySelector('video'),k=b.querySelector('.vplay');
+function bad(){b.classList.add('on','bad')}
+k.addEventListener('click',function(){b.classList.add('on');var p=v.play();if(p&&p.catch)p.catch(function(){v.muted=true;var q=v.play();if(q&&q.catch)q.catch(bad)})});
+v.addEventListener('play',function(){b.classList.add('on')});
+v.addEventListener('error',bad);var s=v.querySelector('source');if(s)s.addEventListener('error',bad);})();
+
 (function(){
 var C={"url": "https://nrt613.github.io/maayan/v/en/", "share": "Maayan – a taharat hamishpacha diary. Free, private, no ads:", "copied": "Link copied", "need": "Please write a few words before sending.", "phone": "972586667780", "mail": "natan.taieb@gmail.com", "pre": "Maayan"},$=function(i){return document.getElementById(i)};
 var s=new URLSearchParams(location.search).get("s");

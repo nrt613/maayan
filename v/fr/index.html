@@ -86,6 +86,13 @@ section{padding-block:60px}
 .video video{width:min(330px,82vw);aspect-ratio:9/16;border-radius:var(--r-m);background:#7a2590}
 
 .vlink{color:var(--on);font-size:1rem;padding-block:10px}
+.vbox{position:relative;display:grid}
+.vplay{position:absolute;inset:0;display:grid;place-items:center;background:none;border:0;cursor:pointer;border-radius:var(--r-m)}
+.vplay span{width:84px;height:84px;border-radius:50%;background:rgba(255,255,255,.94);box-shadow:0 8px 28px rgba(0,0,0,.28);display:grid;place-items:center}
+.vplay span::after{content:"";margin-inline-start:6px;border-style:solid;border-width:16px 0 16px 26px;border-color:transparent transparent transparent #b8206f}
+[dir=rtl] .vplay span::after{margin-inline-start:0;margin-inline-end:-6px}
+.vbox.on .vplay{display:none}
+.vbox.bad+.vlink{font-weight:700;text-decoration:underline;font-size:1.1rem}
 .privacy{background:var(--band)}
 .privacy h2{font-size:clamp(2rem,7.5vw,3.5rem);color:var(--plum);max-width:14em}
 .privacy p{font-size:1.2rem;max-width:34em;margin-top:20px}
@@ -143,7 +150,7 @@ footer a{color:var(--mute);padding-block:10px}
   <div class="feat"><div class="shot"><img src="../media/shot-fr-1.jpg" alt="" width="600" height="1067"></div><div><h3>La journée en un coup d’œil</h3><p>Le jour en cours des sept jours propres, la prochaine bedika et son heure. Sans compter ni calculer soi-même.</p></div></div><div class="feat"><div class="shot"><img src="../media/shot-fr-2.jpg" alt="" width="600" height="1067"></div><div><h3>Calendrier hébraïque et civil</h3><p>Les jours de niddah, les sept jours propres, le soir du mikvé et les onot de séparation sur un seul calendrier.</p></div></div><div class="feat"><div class="shot"><img src="../media/shot-fr-3.jpg" alt="" width="600" height="1067"></div><div><h3>Rappels discrets</h3><p>Pour les bedikot, le hefsek tahara et les onot. La notification s’intitule « Rappel personnel », sans aucun mot révélateur.</p></div></div>
   <div class="more"><h3>Et aussi</h3><ul><li>Veset ha’hodech, haflaga et ona beinonit, selon la coutume choisie : séfarade, ashkénaze ou ‘Habad</li><li>Chaque réglage peut être modifié selon la décision de votre Rav</li><li>Heures du coucher du soleil et de la sortie des étoiles selon votre lieu, voyages compris</li><li>Verrouillage par code, empreinte ou reconnaissance faciale</li><li>Liste de préparation au mikvé</li><li>Sauvegarde chiffrée par mot de passe et transfert vers un autre téléphone</li><li>Widget discret pour l’écran d’accueil sur Android</li><li>Français, hébreu, anglais et espagnol</li></ul></div>
 </div></section>
-<section class="video"><div class="wrap"><h2>Maayan en une minute</h2><video controls playsinline preload="metadata" poster="../media/poster-fr.jpg"><source src="../media/maayan-fr.mp4" type="video/mp4"></video><a class="vlink" href="../media/maayan-fr.mp4">La vidéo ne démarre pas ? L’ouvrir en plein écran</a></div></section>
+<section class="video"><div class="wrap"><h2>Maayan en une minute</h2><div class="vbox"><video controls playsinline preload="metadata" poster="../media/poster-fr.jpg?v=3"><source src="../media/maayan-fr.mp4?v=3" type="video/mp4"></video><button class="vplay" type="button" aria-label="Maayan en une minute"><span></span></button></div><a class="vlink" href="../media/maayan-fr.mp4?v=3">La vidéo ne démarre pas ? L’ouvrir en plein écran</a></div></section>
 <section class="privacy" id="privacy"><div class="wrap">
   <h2>Votre carnet reste chez vous</h2><p>Pas de compte, pas de serveur. Maayan n’envoie aucune information à personne, ne sauvegarde rien dans le cloud et n’affiche aucune publicité. Toutes les données s’effacent en un geste.</p>
   <div class="rav"><h3>Maayan ne remplace pas un Rav</h3><p>Maayan est un outil de suivi et de planification. En cas de doute, l’application indique « Demander à un Rav » et ne tranche pas. Pour toute question, on consulte un Rav. Les notifications dépendent des réglages du téléphone et peuvent être retardées : il ne faut pas s’y fier uniquement.</p></div>
@@ -167,6 +174,12 @@ footer a{color:var(--mute);padding-block:10px}
 </main>
 <footer><div class="wrap"><span>Maayan</span><a href="../../privacy.html">Politique de confidentialité</a><a href="../../">Ouvrir Maayan dans le navigateur</a></div></footer>
 <script>
+(function(){var b=document.querySelector('.vbox');if(!b)return;var v=b.querySelector('video'),k=b.querySelector('.vplay');
+function bad(){b.classList.add('on','bad')}
+k.addEventListener('click',function(){b.classList.add('on');var p=v.play();if(p&&p.catch)p.catch(function(){v.muted=true;var q=v.play();if(q&&q.catch)q.catch(bad)})});
+v.addEventListener('play',function(){b.classList.add('on')});
+v.addEventListener('error',bad);var s=v.querySelector('source');if(s)s.addEventListener('error',bad);})();
+
 (function(){
 var C={"url": "https://nrt613.github.io/maayan/v/fr/", "share": "Maayan – carnet de pureté familiale. Gratuit, privé, sans publicité :", "copied": "Lien copié", "need": "Écrivez quelques mots avant d’envoyer.", "phone": "972586667780", "mail": "natan.taieb@gmail.com", "pre": "Maayan"},$=function(i){return document.getElementById(i)};
 var s=new URLSearchParams(location.search).get("s");
