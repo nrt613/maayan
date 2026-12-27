@@ -168,6 +168,13 @@ section{padding-block:60px}
 .video video{width:min(330px,82vw);aspect-ratio:9/16;border-radius:var(--r-m);background:#7a2590}
 
 .vlink{color:var(--on);font-size:1rem;padding-block:10px}
+.vbox{position:relative;display:grid}
+.vplay{position:absolute;inset:0;display:grid;place-items:center;background:none;border:0;cursor:pointer;border-radius:var(--r-m)}
+.vplay span{width:84px;height:84px;border-radius:50%;background:rgba(255,255,255,.94);box-shadow:0 8px 28px rgba(0,0,0,.28);display:grid;place-items:center}
+.vplay span::after{content:"";margin-inline-start:6px;border-style:solid;border-width:16px 0 16px 26px;border-color:transparent transparent transparent #b8206f}
+[dir=rtl] .vplay span::after{margin-inline-start:0;margin-inline-end:-6px}
+.vbox.on .vplay{display:none}
+.vbox.bad+.vlink{font-weight:700;text-decoration:underline;font-size:1.1rem}
 .privacy{background:var(--band)}
 .privacy h2{font-size:clamp(2rem,7.5vw,3.5rem);color:var(--plum);max-width:14em}
 .privacy p{font-size:1.2rem;max-width:34em;margin-top:20px}
@@ -205,6 +212,12 @@ footer a{color:var(--mute);padding-block:10px}
 '''
 
 JS = r'''
+(function(){var b=document.querySelector('.vbox');if(!b)return;var v=b.querySelector('video'),k=b.querySelector('.vplay');
+function bad(){b.classList.add('on','bad')}
+k.addEventListener('click',function(){b.classList.add('on');var p=v.play();if(p&&p.catch)p.catch(function(){v.muted=true;var q=v.play();if(q&&q.catch)q.catch(bad)})});
+v.addEventListener('play',function(){b.classList.add('on')});
+v.addEventListener('error',bad);var s=v.querySelector('source');if(s)s.addEventListener('error',bad);})();
+
 (function(){
 var C=__CFG__,$=function(i){return document.getElementById(i)};
 var s=new URLSearchParams(location.search).get("s");
@@ -236,7 +249,7 @@ def page(lang, t):
     feats = "".join(f'<div class="feat"><div class="shot"><img src="../media/shot-{lang}-{i}.jpg" alt="" width="600" height="1067"></div><div><h3>{e(h)}</h3><p>{e(p)}</p></div></div>' for i, (h, p) in enumerate(t["feats"], 1))
     more = "".join(f"<li>{e(x)}</li>" for x in t["more"])
     faq = "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in t["faq"])
-    video = f'<section class="video"><div class="wrap"><h2>{e(t["v_h"])}</h2><video controls playsinline preload="metadata" poster="../media/poster-{lang}.jpg"><source src="../media/maayan-{lang}.mp4" type="video/mp4"></video><a class="vlink" href="../media/maayan-{lang}.mp4">{e(t["v_alt"])}</a></div></section>' if t["v_h"] else ""
+    video = f'<section class="video"><div class="wrap"><h2>{e(t["v_h"])}</h2><div class="vbox"><video controls playsinline preload="metadata" poster="../media/poster-{lang}.jpg?v=3"><source src="../media/maayan-{lang}.mp4?v=3" type="video/mp4"></video><button class="vplay" type="button" aria-label="{e(t["v_h"])}"><span></span></button></div><a class="vlink" href="../media/maayan-{lang}.mp4?v=3">{e(t["v_alt"])}</a></div></section>' if t["v_h"] else ""
     topics = "".join(f"<option>{e(x)}</option>" for x in t["topics"])
     cfg = json.dumps(dict(url=url, share=t["s_text"], copied=t["copied"], need=t["c_need"], phone=PHONE, mail=MAIL, pre=t["pre"]), ensure_ascii=False).replace("<", "\\u003c")
     return f'''<!doctype html>
