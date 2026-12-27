@@ -93,8 +93,37 @@ L = {
   c_name="Name (optional)", c_topic="Subject", topics=["Comment or correction", "Question about the app", "I would like to help share it", "Other"],
   c_msg="Message", c_wa="Send by WhatsApp", c_mail="Send by email", c_need="Please write a few words before sending.", c_direct="Or directly:", owner="Natan Taieb",
   foot_priv="Privacy policy", foot_app="Open Maayan in the browser", pre="Maayan"),
+"es": dict(dir="ltr", name="Maayan", title="Maayan – Diario de pureza familiar",
+  desc="Gratis, privado, sin publicidad. Todo queda en el teléfono.",
+  nav=["Funciones", "Privacidad", "Preguntas", "Contacto"], get="Descargar gratis",
+  h1="El diario de pureza familiar, totalmente privado", lede="Maayan anota, calcula y recuerda: hefsek tahará, siete días limpios, noche de la mikve y onot de separación. Gratis, sin publicidad, y todo queda en su teléfono.",
+  store="Google Play para Android", iphone="En iPhone: se abre en Safari y se añade a la pantalla de inicio",
+  f_h="Qué hace Maayan",
+  feats=[("El día de un vistazo", "Qué día de los siete días limpios es, cuál es la próxima bedicá y a qué hora. Sin contar ni calcular a mano."),
+         ("Calendario hebreo y civil", "Los días de nidá, los siete días limpios, la noche de la mikve y las onot de separación, en un solo calendario."),
+         ("Recordatorios discretos", "Para las bedicot, el hefsek tahará y las onot. La notificación se llama «Recordatorio personal», sin ninguna palabra que la identifique.")],
+  more_h="Y además",
+  more=["Veset hajódesh, haflagá y oná beinonit, según la costumbre elegida: sefardí, ashkenazí o Jabad", "Cada ajuste se puede cambiar según la indicación de su Rav",
+        "Horas de la puesta del sol y de la salida de las estrellas según su lugar, también en viajes", "Bloqueo con código, huella o reconocimiento facial",
+        "Lista de preparación para la mikve", "Copia de seguridad cifrada con contraseña y traspaso a otro teléfono", "Widget discreto para la pantalla de inicio en Android", "Español, hebreo, inglés y francés"],
+  v_h="", v_alt="",
+  p_h="Su diario se queda con usted", p="Sin cuenta y sin servidor. Maayan no envía información a nadie, no guarda nada en la nube y no muestra publicidad. Todos los datos se pueden borrar con un toque.",
+  r_h="Maayan no sustituye a un Rav", r="Maayan es una herramienta de registro y planificación. En caso de duda, la aplicación indica «Consultar a un Rav» y no decide. Ante cualquier pregunta se consulta a un Rav. Las notificaciones dependen de los ajustes del teléfono y pueden retrasarse: no hay que confiar solo en ellas.",
+  q_h="Preguntas frecuentes",
+  faq=[("¿De verdad es gratis?", "Sí. Sin pagos, sin compras dentro de la aplicación y sin publicidad."),
+       ("¿Hay versión para iPhone?", "Sí, por el navegador: se abre Maayan en Safari, se toca el botón Compartir y se elige «Añadir a pantalla de inicio». El botón de descarga de esta página muestra los pasos."),
+       ("¿En qué idiomas?", "Español, hebreo, inglés y francés."),
+       ("¿Quién ve lo que anoto?", "Nadie. Los datos quedan solo en su teléfono, y la aplicación se puede bloquear con un código."),
+       ("¿Y si cambio de teléfono?", "Se crea en la aplicación un archivo de copia de seguridad cifrado con contraseña y se abre en el teléfono nuevo."),
+       ("Encontré un error o falta algo", "Escríbanos con el formulario al final de la página.")],
+  s_h="Dar a conocer Maayan", s="Encargadas de mikve, madrijot de novias y toda persona que acompaña a mujeres: esta página se comparte con un toque.",
+  s_btn="Compartir por WhatsApp", s_copy="Copiar el enlace", copied="Enlace copiado", s_text="Maayan – diario de pureza familiar. Gratis, privado, sin publicidad:",
+  c_h="Contacto", c="Un comentario, una pregunta, una corrección o el deseo de ayudar a difundir la aplicación. Escriba aquí: el mensaje se abre, listo para enviar, en WhatsApp o por correo.",
+  c_name="Nombre (opcional)", c_topic="Asunto", topics=["Comentario o corrección", "Pregunta sobre la aplicación", "Quiero ayudar a difundirla", "Otro"],
+  c_msg="Mensaje", c_wa="Enviar por WhatsApp", c_mail="Enviar por correo", c_need="Escriba unas palabras antes de enviar.", c_direct="O directamente:", owner="Natan Taieb",
+  foot_priv="Política de privacidad", foot_app="Abrir Maayan en el navegador", pre="Maayan"),
 }
-NAMES = {"he": "עברית", "fr": "Français", "en": "English"}
+NAMES = {"he": "עברית", "fr": "Français", "en": "English", "es": "Español"}
 e = html.escape
 
 CSS = r'''
