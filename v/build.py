@@ -327,7 +327,7 @@ def page(lang, t):
     feats = "".join(f'<div class="feat"><div class="shot"><img src="../media/shot-{lang}-{i}.jpg" alt="{e(t["name"] + " – " + h)}" width="600" height="1067"></div><div><h3>{e(h)}</h3><p>{e(p)}</p></div></div>' for i, (h, p) in enumerate(t["feats"], 1))
     more = "".join(f"<li>{e(x)}</li>" for x in t["more"])
     faq = "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in t["faq"])
-    video = f'<section class="video"><div class="wrap"><h2>{e(t["v_h"])}</h2><div class="vbox"><video controls playsinline preload="metadata" poster="../media/poster-{lang}.jpg?v=3"><source src="../media/maayan-{lang}.mp4?v=3" type="video/mp4"></video><button class="vplay" type="button" aria-label="{e(t["v_h"])}"><span></span></button></div><a class="vlink" href="../media/maayan-{lang}.mp4?v=3">{e(t["v_alt"])}</a></div></section>' if t["v_h"] else ""
+    video = f'<section class="video"><div class="wrap"><h2>{e(t["v_h"])}</h2><div class="vbox"><video controls playsinline preload="metadata" poster="../media/poster-{lang}.jpg?v=4"><source src="../media/maayan-{lang}.mp4?v=4" type="video/mp4"></video><button class="vplay" type="button" aria-label="{e(t["v_h"])}"><span></span></button></div><a class="vlink" href="../media/maayan-{lang}.mp4?v=4">{e(t["v_alt"])}</a></div></section>' if t["v_h"] else ""
     topics = "".join(f"<option>{e(x)}</option>" for x in t["topics"])
     cfg = json.dumps(dict(url=url, share=t["s_text"], copied=t["copied"], need=t["c_need"], phone=PHONE, mail=MAIL, pre=t["pre"]), ensure_ascii=False).replace("<", "\\u003c")
     return f'''<!doctype html>
