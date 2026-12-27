@@ -106,7 +106,7 @@ L = {
   more=["Veset hajódesh, haflagá y oná beinonit, según la costumbre elegida: sefardí, ashkenazí o Jabad", "Cada ajuste se puede cambiar según la indicación de su Rav",
         "Horas de la puesta del sol y de la salida de las estrellas según su lugar, también en viajes", "Bloqueo con código, huella o reconocimiento facial",
         "Lista de preparación para la mikve", "Copia de seguridad cifrada con contraseña y traspaso a otro teléfono", "Widget discreto para la pantalla de inicio en Android", "Español, hebreo, inglés y francés"],
-  v_h="", v_alt="",
+  v_h="Maayan en un minuto", v_alt="¿El vídeo no se reproduce? Abrirlo en pantalla completa",
   p_h="Su diario se queda con usted", p="Sin cuenta y sin servidor. Maayan no envía información a nadie, no guarda nada en la nube y no muestra publicidad. Todos los datos se pueden borrar con un toque.",
   r_h="Maayan no sustituye a un Rav", r="Maayan es una herramienta de registro y planificación. En caso de duda, la aplicación indica «Consultar a un Rav» y no decide. Ante cualquier pregunta se consulta a un Rav. Las notificaciones dependen de los ajustes del teléfono y pueden retrasarse: no hay que confiar solo en ellas.",
   q_h="Preguntas frecuentes",
