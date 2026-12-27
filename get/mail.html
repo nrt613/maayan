@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>פתיחת מייל</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;font-family:system-ui,sans-serif;font-size:18px;line-height:1.6;background:#fbf6f8;color:#2a1a24;text-align:center}
+a.b{display:inline-block;background:#b8206f;color:#fff;text-decoration:none;font-weight:700;padding:14px 28px;border-radius:28px;min-width:200px}
+p{margin:0;max-width:30em}
+small{color:#6b5560}
+</style>
+</head>
+<body>
+<p id="t">פותח את אפליקציית המייל…</p>
+<a class="b" id="go" hidden>פתיחת מייל</a>
+<small id="s" hidden>אחרי השליחה אפשר לסגור את הלשונית הזו.</small>
+<script>
+// הדף לא שומר ולא שולח דבר: הפרטים מגיעים בחלק של הכתובת שאחרי הסולמית, שאינו נשלח לשרת.
+(function(){
+  var p=new URLSearchParams(location.hash.slice(1)),to=p.get('to')||'';
+  var t=document.getElementById('t'),go=document.getElementById('go');
+  if(!/^[^\s@<>?&]+@[^\s@<>?&]+\.[a-z]{2,}$/i.test(to)){t.textContent='הקישור אינו תקין.';return}
+  var u='mailto:'+to+'?subject='+encodeURIComponent(p.get('su')||'')+'&body='+encodeURIComponent(p.get('body')||'');
+  go.href=u;go.hidden=false;document.getElementById('s').hidden=false;
+  t.textContent='אם אפליקציית המייל לא נפתחה לבד, לוחצים על הכפתור.';
+  location.href=u;
+})();
+</script>
+</body>
+</html>
