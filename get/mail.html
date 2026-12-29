@@ -15,17 +15,30 @@ small{color:#6b5560}
 <body>
 <p id="t">פותח את אפליקציית המייל…</p>
 <a class="b" id="go" hidden>פתיחת מייל</a>
+<p id="m" hidden></p>
 <small id="s" hidden>אחרי השליחה אפשר לסגור את הלשונית הזו.</small>
 <script>
 // הדף לא שומר ולא שולח דבר: הפרטים מגיעים בחלק של הכתובת שאחרי הסולמית, שאינו נשלח לשרת.
 (function(){
-  var p=new URLSearchParams(location.hash.slice(1)),to=p.get('to')||'';
-  var t=document.getElementById('t'),go=document.getElementById('go');
+  var p=new URLSearchParams(location.hash.slice(1)),to=p.get('to')||'',su=p.get('su')||'',body=p.get('body')||'';
+  var t=document.getElementById('t'),go=document.getElementById('go'),m=document.getElementById('m');
   if(!/^[^\s@<>?&]+@[^\s@<>?&]+\.[a-z]{2,}$/i.test(to)){t.textContent='הקישור אינו תקין.';return}
-  var u='mailto:'+to+'?subject='+encodeURIComponent(p.get('su')||'')+'&body='+encodeURIComponent(p.get('body')||'');
-  go.href=u;go.hidden=false;document.getElementById('s').hidden=false;
-  t.textContent='אם אפליקציית המייל לא נפתחה לבד, לוחצים על הכפתור.';
-  location.href=u;
+  var head='mailto:'+to+'?subject='+encodeURIComponent(su),full=head+'&body='+encodeURIComponent(body);
+  go.hidden=false;document.getElementById('s').hidden=false;
+  if(full.length<=1900){
+    go.href=full;t.textContent='אם אפליקציית המייל לא נפתחה לבד, לוחצים על הכפתור.';location.href=full;return;
+  }
+  // מכתב ארוך: טלפונים רבים לא פותחים קישור מייל ארוך. מעתיקים את הנוסח ופותחים מייל עם נמען ונושא.
+  t.textContent='המכתב ארוך, ולכן שולחים בשני צעדים.';
+  go.textContent='1. העתקת המכתב ופתיחת מייל';go.href=head;
+  function copy(){
+    if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(body);
+    return new Promise(function(ok,no){var a=document.createElement('textarea');a.value=body;document.body.appendChild(a);a.select();var r=document.execCommand('copy');a.remove();r?ok():no()});
+  }
+  go.addEventListener('click',function(ev){
+    ev.preventDefault();
+    copy().then(function(){m.textContent='2. המכתב הועתק. במייל שנפתח: לחיצה ארוכה בגוף ההודעה, ״הדבקה״, ואז שליחה.'},function(){m.textContent='ההעתקה לא הצליחה. אפשר לנסות שוב.'}).then(function(){m.hidden=false;location.href=head});
+  });
 })();
 </script>
 </body>
