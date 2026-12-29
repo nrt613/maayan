@@ -144,6 +144,8 @@ XFAQ = {
        ("¿Para qué costumbre?", "Al abrirla por primera vez se elige la costumbre: sefardí, ashkenazí o Jabad. En caso de duda, Maayan remite a un Rav."),
        ("¿Maayan sirve para una novia antes de la boda?", "Sí. Se puede empezar a usar durante la preparación para la boda, y también incluye una lista de preparación para la mikve.")],
 }
+RAV = {'he': 'הרב אברהם גלדנדר עבר על מעיין ועל החישובים שלה ואישר אותה.', 'en': 'Rav Avraham Geldander has reviewed Maayan and its calculations and approves it.', 'fr': 'Le Rav Avraham Geldander a examiné Maayan et ses calculs et l’approuve.', 'es': 'El Rav Avraham Geldander ha revisado Maayan y sus cálculos y la aprueba.'}
+for _l in L: L[_l]["rav"] = RAV[_l]
 for _l in L: L[_l]["faq"] = L[_l]["faq"][:-1] + XFAQ[_l] + L[_l]["faq"][-1:]
 
 NAMES = {"he": "עברית", "fr": "Français", "en": "English", "es": "Español"}
@@ -192,6 +194,7 @@ p{margin:0}
 
 .hero{background:var(--grad);color:var(--on);overflow:hidden;position:relative}
 .hero .wrap{display:grid;gap:36px;padding-block:52px 0;position:relative}
+.hero p.ravline{margin-top:14px;font-weight:600;font-size:1rem;color:var(--on);max-width:32em;padding-inline-start:12px;border-inline-start:3px solid rgba(255,255,255,.55)}
 .hero p.lede{font-size:1.15rem;color:var(--onmute);max-width:32em;margin-top:18px}
 .cta{margin-top:26px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
 .cta small{color:var(--onmute);font-size:.92rem;line-height:1.5}
@@ -466,6 +469,7 @@ def page(lang, t):
   <div class="copy">
     <h1>{e(t["h1"])}</h1>
     <p class="lede">{e(t["lede"])}</p>
+    <p class="ravline">{e(t["rav"])}</p>
     <div class="cta"><a class="btn light" data-get href="{get}">{e(t["get"])}</a><small>{e(t["store"])}<br>{e(t["iphone"])}</small></div>
   </div>
   <div class="stage"><div class="rings" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="phone"><img src="../media/shot-{lang}-1.jpg" alt="" width="600" height="1067"></div></div>
@@ -478,7 +482,7 @@ def page(lang, t):
 {video}
 <section class="privacy" id="privacy"><div class="wrap">
   <h2>{e(t["p_h"])}</h2><p>{e(t["p"])}</p>
-  <div class="rav"><h3>{e(t["r_h"])}</h3><p>{e(t["r"])}</p></div>
+  <div class="rav"><h3>{e(t["r_h"])}</h3><p><strong>{e(t["rav"])}</strong></p><p>{e(t["r"])}</p></div>
 </div></section>
 <section class="topics" id="topics" style="padding-bottom:0"><div class="wrap"><h2>{e(TS[lang]["land_h"])}</h2><ul>{topic_links(lang, "")}</ul></div></section>
 <section class="faq" id="questions"><div class="wrap"><h2>{e(t["q_h"])}</h2>{faq}</div></section>
