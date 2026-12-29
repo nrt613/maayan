@@ -25,8 +25,12 @@ small{color:#6b5560}
   if(!/^[^\s@<>?&]+@[^\s@<>?&]+\.[a-z]{2,}$/i.test(to)){t.textContent='הקישור אינו תקין.';return}
   var head='mailto:'+to+'?subject='+encodeURIComponent(su),full=head+'&body='+encodeURIComponent(body);
   go.hidden=false;document.getElementById('s').hidden=false;
-  if(full.length<=1900){
-    go.href=full;t.textContent='אם אפליקציית המייל לא נפתחה לבד, לוחצים על הכפתור.';location.href=full;return;
+  if(full.length<=12000){
+    go.href=full;t.textContent='אם אפליקציית המייל לא נפתחה לבד, לוחצים על הכפתור.';
+    var done=function(){t.textContent='המייל נפתח באפליקציית המייל. שולחים שם פעם אחת, ואז אפשר לסגור את הדף הזה.';go.textContent='פתיחה חוזרת (רק אם המייל לא נפתח)'};
+    go.addEventListener('click',function(){setTimeout(done,600)});
+    document.addEventListener('visibilitychange',function(){if(document.hidden)done()});
+    location.href=full;return;
   }
   // מכתב ארוך: טלפונים רבים לא פותחים קישור מייל ארוך. מעתיקים את הנוסח ופותחים מייל עם נמען ונושא.
   t.textContent='המכתב ארוך, ולכן שולחים בשני צעדים.';
