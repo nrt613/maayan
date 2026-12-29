@@ -131,6 +131,32 @@ textarea{min-height:150px;resize:vertical}
 footer{border-top:1px solid var(--line);padding-block:30px 44px;color:var(--mute);font-size:.95rem}
 footer .wrap{display:flex;flex-wrap:wrap;gap:8px 26px;align-items:center}
 footer a{color:var(--mute);padding-block:10px}
+
+/* Topic pages (v/<lang>/<slug>/) and the list of links to them on the landing page. Quiet: same paper, same type, no new colours. */
+.topics ul{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:0 44px}
+.topics li{padding-block:14px;border-bottom:1px solid var(--line)}
+.topics li a{display:inline-block;font-weight:700;font-size:1.1rem;padding-block:6px}
+.topics li span{display:block;color:var(--mute);font-size:1rem}
+.topics .back{display:inline-block;margin-top:22px;padding-block:10px;font-weight:500}
+@media (min-width:760px){.topics ul{grid-template-columns:1fr 1fr}}
+.hero.thero .wrap{display:block;padding-block:40px 48px}
+.thero h1{font-size:clamp(1.9rem,7vw,3.1rem);max-width:17em}
+.crumb{font-size:.95rem;color:var(--onmute);margin-bottom:14px}
+.crumb a{color:var(--on);display:inline-block;padding-block:10px}
+.art .wrap{max-width:780px}
+.art h2{font-size:clamp(1.4rem,4.8vw,1.9rem);margin-top:48px}
+.art h2:first-child{margin-top:0}
+.art p,.art ol,.art ul{margin:14px 0 0;max-width:38em}
+.art ol,.art ul{padding-inline-start:1.35em}
+.art li{margin-top:8px}
+.art li::marker{color:var(--plum);font-weight:700}
+.art+.faq{padding-top:0}
+.faq.tfaq .wrap,.topics.rel .wrap{max-width:780px}
+.end{background:var(--band)}
+.end .wrap{max-width:780px}
+.end p{max-width:34em;margin-top:12px}
+.end small{display:block;color:var(--mute);font-size:.92rem;line-height:1.5;margin-top:12px}
+@media (min-width:860px){.thero.hero .wrap{padding-block:64px 72px}.art,.tfaq,.rel,.end{padding-block:76px}}
 </style>
 </head>
 <body dir="ltr">
@@ -159,6 +185,7 @@ footer a{color:var(--mute);padding-block:10px}
   <h2>Votre carnet reste chez vous</h2><p>Pas de compte, pas de serveur. Maayan n’envoie aucune information à personne, ne sauvegarde rien dans le cloud et n’affiche aucune publicité. Toutes les données s’effacent en un geste.</p>
   <div class="rav"><h3>Maayan ne remplace pas un Rav</h3><p>Maayan est un outil de suivi et de planification. En cas de doute, l’application indique « Demander à un Rav » et ne tranche pas. Pour toute question, on consulte un Rav. Les notifications dépendent des réglages du téléphone et peuvent être retardées : il ne faut pas s’y fier uniquement.</p></div>
 </div></section>
+<section class="topics" id="topics" style="padding-bottom:0"><div class="wrap"><h2>Ce que Maayan calcule et rappelle</h2><ul><li><a href="shiva-nekiim/">Décompte des sept jours propres et bedikot</a><span>Le jour en cours du décompte, et un rappel pour chaque bedika.</span></li><li><a href="leil-tevila/">Calcul du soir du mikvé et liste de préparation</a><span>Quel soir, à quelle heure, et ce qu’il faut préparer.</span></li><li><a href="onot-prisha/">Calcul des onot de séparation (veset)</a><span>Veset ha’hodech, haflaga et ona beinonit, selon la coutume.</span></li><li><a href="hefsek-tahara/">Hefsek tahara : rappel et saisie</a><span>Un rappel avant le coucher du soleil, et l’heure vérifiée.</span></li></ul></div></section>
 <section class="faq" id="questions"><div class="wrap"><h2>Questions fréquentes</h2><details><summary>Est-ce vraiment gratuit ?</summary><p>Oui. Aucun paiement, aucun achat dans l’application, aucune publicité.</p></details><details><summary>Existe-t-il une version iPhone ?</summary><p>Oui, par le navigateur : on ouvre Maayan dans Safari, on touche le bouton Partager, puis « Sur l’écran d’accueil ». Le bouton de téléchargement de cette page montre les étapes.</p></details><details><summary>En quelles langues ?</summary><p>Français, hébreu, anglais et espagnol.</p></details><details><summary>Qui voit ce que je note ?</summary><p>Personne. Les données restent uniquement sur votre téléphone, et l’application peut être verrouillée par un code.</p></details><details><summary>Et si je change de téléphone ?</summary><p>On crée dans l’application un fichier de sauvegarde chiffré par mot de passe, puis on l’ouvre sur le nouveau téléphone.</p></details><details><summary>Maayan calcule-t-elle les onot (veset) ?</summary><p>Oui. Maayan calcule et affiche les onot de séparation : veset ha’hodech, haflaga et ona beinonit, selon la coutume choisie. Chaque réglage peut être modifié selon la décision de votre Rav.</p></details><details><summary>Maayan calcule-t-elle les sept jours propres et le soir du mikvé ?</summary><p>Oui. Après le hefsek tahara, Maayan indique le jour en cours des sept jours propres, rappelle les bedikot et marque le soir du mikvé sur le calendrier.</p></details><details><summary>Pour quelle coutume ?</summary><p>À la première ouverture, on choisit sa coutume : séfarade, ashkénaze ou ‘Habad. En cas de doute, Maayan renvoie vers un Rav.</p></details><details><summary>Maayan convient-elle à une kala avant le mariage ?</summary><p>Oui. On peut commencer à l’utiliser pendant la préparation au mariage, et elle contient aussi une liste de préparation au mikvé.</p></details><details><summary>J’ai trouvé une erreur ou il manque quelque chose</summary><p>Écrivez-nous avec le formulaire en bas de page.</p></details></div></section>
 <section class="share"><div class="wrap">
   <h2>Faire connaître Maayan</h2><p>Responsables de mikvé, madrikhot kala et toute personne qui accompagne des femmes : cette page se partage en un geste.</p>
