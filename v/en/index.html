@@ -131,6 +131,32 @@ textarea{min-height:150px;resize:vertical}
 footer{border-top:1px solid var(--line);padding-block:30px 44px;color:var(--mute);font-size:.95rem}
 footer .wrap{display:flex;flex-wrap:wrap;gap:8px 26px;align-items:center}
 footer a{color:var(--mute);padding-block:10px}
+
+/* Topic pages (v/<lang>/<slug>/) and the list of links to them on the landing page. Quiet: same paper, same type, no new colours. */
+.topics ul{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:0 44px}
+.topics li{padding-block:14px;border-bottom:1px solid var(--line)}
+.topics li a{display:inline-block;font-weight:700;font-size:1.1rem;padding-block:6px}
+.topics li span{display:block;color:var(--mute);font-size:1rem}
+.topics .back{display:inline-block;margin-top:22px;padding-block:10px;font-weight:500}
+@media (min-width:760px){.topics ul{grid-template-columns:1fr 1fr}}
+.hero.thero .wrap{display:block;padding-block:40px 48px}
+.thero h1{font-size:clamp(1.9rem,7vw,3.1rem);max-width:17em}
+.crumb{font-size:.95rem;color:var(--onmute);margin-bottom:14px}
+.crumb a{color:var(--on);display:inline-block;padding-block:10px}
+.art .wrap{max-width:780px}
+.art h2{font-size:clamp(1.4rem,4.8vw,1.9rem);margin-top:48px}
+.art h2:first-child{margin-top:0}
+.art p,.art ol,.art ul{margin:14px 0 0;max-width:38em}
+.art ol,.art ul{padding-inline-start:1.35em}
+.art li{margin-top:8px}
+.art li::marker{color:var(--plum);font-weight:700}
+.art+.faq{padding-top:0}
+.faq.tfaq .wrap,.topics.rel .wrap{max-width:780px}
+.end{background:var(--band)}
+.end .wrap{max-width:780px}
+.end p{max-width:34em;margin-top:12px}
+.end small{display:block;color:var(--mute);font-size:.92rem;line-height:1.5;margin-top:12px}
+@media (min-width:860px){.thero.hero .wrap{padding-block:64px 72px}.art,.tfaq,.rel,.end{padding-block:76px}}
 </style>
 </head>
 <body dir="ltr">
@@ -159,6 +185,7 @@ footer a{color:var(--mute);padding-block:10px}
   <h2>Your diary stays with you</h2><p>No account and no server. Maayan sends nothing to anyone, is not backed up to the cloud and shows no ads. You can delete all your data with one tap.</p>
   <div class="rav"><h3>Maayan does not issue halachic rulings</h3><p>Maayan is a tool for keeping records and planning. Where there is doubt it shows “Ask a rabbi” and does not decide. For any question, consult a rabbi. Notifications depend on your phone&#x27;s settings and may be delayed, so do not rely on them alone.</p></div>
 </div></section>
+<section class="topics" id="topics" style="padding-bottom:0"><div class="wrap"><h2>What Maayan calculates and reminds</h2><ul><li><a href="shiva-nekiim/">Seven clean days counter and bedikot</a><span>Which day of the count it is, and a reminder for each bedikah.</span></li><li><a href="leil-tevila/">Mikvah night calculator and preparation checklist</a><span>When mikvah night is, at what time, and what to prepare.</span></li><li><a href="onot-prisha/">Onot perisha and veset calendar</a><span>Veset hachodesh, haflagah and onah beinonit, following the custom.</span></li><li><a href="hefsek-tahara/">Hefsek tahara reminder and record</a><span>A reminder before sunset, and the time checked against sunset.</span></li></ul></div></section>
 <section class="faq" id="questions"><div class="wrap"><h2>Common questions</h2><details><summary>Is it really free?</summary><p>Yes. No payment, no in-app purchases and no ads.</p></details><details><summary>Is there an iPhone version?</summary><p>Yes, through the browser: open Maayan in Safari, tap the Share button and choose “Add to Home Screen”. The download button on this page shows the steps.</p></details><details><summary>Which languages?</summary><p>English, Hebrew, French and Spanish.</p></details><details><summary>Who can see what I log?</summary><p>No one. Your records are kept only on your phone, and the app can be locked with a PIN.</p></details><details><summary>What if I change phones?</summary><p>Create a password-encrypted backup file in the app and open it on the new phone.</p></details><details><summary>Is Maayan also a veset (onot) calculator?</summary><p>Yes. Maayan calculates and shows the onot perisha: veset hachodesh, haflagah and onah beinonit, following the custom you choose. Any setting can be adjusted per your rabbi&#x27;s ruling.</p></details><details><summary>Does Maayan count the seven clean days and mikvah night?</summary><p>Yes. After a hefsek tahara, Maayan shows which of the seven clean days it is, reminds you of the bedikot and marks mikvah night on the calendar.</p></details><details><summary>Which customs does Maayan follow?</summary><p>On first use you choose your custom: Sephardi, Ashkenazi or Chabad. Where there is doubt, Maayan directs you to ask a rabbi.</p></details><details><summary>Is Maayan suitable for a kallah before her wedding?</summary><p>Yes. It can be used from the kallah-class stage, and it also includes a mikvah preparation checklist.</p></details><details><summary>I found a mistake or something is missing</summary><p>Please write to us with the form at the bottom of this page.</p></details></div></section>
 <section class="share"><div class="wrap">
   <h2>Help others find Maayan</h2><p>Mikveh attendants, kallah teachers and anyone who guides women: this page can be shared in one tap.</p>

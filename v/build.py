@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
-"""Builds the public site pages v/<lang>/index.html. Run: python3 v/build.py"""
-import html, json, os
+"""Builds the public site pages v/<lang>/index.html, the topic pages v/<lang>/<slug>/index.html (texts in v/topics.py) and /sitemap.xml. Run: python3 v/build.py"""
+import html, json, os, sys
+sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from topics import SLUGS, TS, T as TOPICS
 PHONE = "972586667780"; PHONE_SHOW = "058-666-7780"; MAIL = "natan.taieb@gmail.com"
 BASE = "https://nrt613.github.io/maayan"
 
@@ -258,6 +261,32 @@ textarea{min-height:150px;resize:vertical}
 footer{border-top:1px solid var(--line);padding-block:30px 44px;color:var(--mute);font-size:.95rem}
 footer .wrap{display:flex;flex-wrap:wrap;gap:8px 26px;align-items:center}
 footer a{color:var(--mute);padding-block:10px}
+
+/* Topic pages (v/<lang>/<slug>/) and the list of links to them on the landing page. Quiet: same paper, same type, no new colours. */
+.topics ul{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:0 44px}
+.topics li{padding-block:14px;border-bottom:1px solid var(--line)}
+.topics li a{display:inline-block;font-weight:700;font-size:1.1rem;padding-block:6px}
+.topics li span{display:block;color:var(--mute);font-size:1rem}
+.topics .back{display:inline-block;margin-top:22px;padding-block:10px;font-weight:500}
+@media (min-width:760px){.topics ul{grid-template-columns:1fr 1fr}}
+.hero.thero .wrap{display:block;padding-block:40px 48px}
+.thero h1{font-size:clamp(1.9rem,7vw,3.1rem);max-width:17em}
+.crumb{font-size:.95rem;color:var(--onmute);margin-bottom:14px}
+.crumb a{color:var(--on);display:inline-block;padding-block:10px}
+.art .wrap{max-width:780px}
+.art h2{font-size:clamp(1.4rem,4.8vw,1.9rem);margin-top:48px}
+.art h2:first-child{margin-top:0}
+.art p,.art ol,.art ul{margin:14px 0 0;max-width:38em}
+.art ol,.art ul{padding-inline-start:1.35em}
+.art li{margin-top:8px}
+.art li::marker{color:var(--plum);font-weight:700}
+.art+.faq{padding-top:0}
+.faq.tfaq .wrap,.topics.rel .wrap{max-width:780px}
+.end{background:var(--band)}
+.end .wrap{max-width:780px}
+.end p{max-width:34em;margin-top:12px}
+.end small{display:block;color:var(--mute);font-size:.92rem;line-height:1.5;margin-top:12px}
+@media (min-width:860px){.thero.hero .wrap{padding-block:64px 72px}.art,.tfaq,.rel,.end{padding-block:76px}}
 '''
 
 JS = r'''
@@ -318,6 +347,83 @@ def seo_head(lang, t, url):
     ld = "".join('<script type="application/ld+json">' + json.dumps(x, ensure_ascii=False).replace("<", "\\u003c") + "</script>" for x in (app, faq))
     return f'<title>{e(title)}</title>\n<meta name="description" content="{e(desc)}">\n<meta name="keywords" content="{e(", ".join(kw))}">\n<link rel="canonical" href="{url}">\n{alts}\n{ld}'
 
+def ld_json(*objs):
+    return "".join('<script type="application/ld+json">' + json.dumps(x, ensure_ascii=False).replace("<", "\\u003c") + "</script>" for x in objs)
+
+def topic_links(lang, up, skip=None):
+    """List items linking to the topic pages of one language. up is the path from the current page to v/<lang>/."""
+    return "".join(f'<li><a href="{up}{s}/">{e(TOPICS[lang][s]["link"][0])}</a><span>{e(TOPICS[lang][s]["link"][1])}</span></li>' for s in SLUGS if s != skip)
+
+def block(b):
+    if isinstance(b, str): return f"<p>{e(b)}</p>"
+    if isinstance(b, tuple): return "<ul>" + "".join(f"<li>{e(x)}</li>" for x in b[1]) + "</ul>"
+    return "<ol>" + "".join(f"<li>{e(x)}</li>" for x in b) + "</ol>"
+
+TOPIC_JS = r'''(function(){var s=new URLSearchParams(location.search).get("s");
+if(s&&/^[a-z0-9_-]{1,24}$/i.test(s))document.querySelectorAll("a[data-get]").forEach(function(a){a.href+="&s="+s});})();'''
+
+def topic_page(lang, slug):
+    t, p, ts = L[lang], TOPICS[lang][slug], TS[lang]
+    url, home = f"{BASE}/v/{lang}/{slug}/", f"{BASE}/v/{lang}/"
+    get = f'../../../get/?l={lang}'
+    langs = "".join(f'<a href="../../{k}/{slug}/" lang="{k}"{" aria-current=\"page\"" if k==lang else ""}>{n}</a>' for k, n in NAMES.items())
+    alts = "".join(f'<link rel="alternate" hreflang="{k}" href="{BASE}/v/{k}/{slug}/">' for k in L) + f'<link rel="alternate" hreflang="x-default" href="{BASE}/v/en/{slug}/">'
+    faq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in p["faq"]]}
+    crumb_ld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": ts["home"], "item": home},
+        {"@type": "ListItem", "position": 2, "name": p["link"][0], "item": url}]}
+    body = "".join(f"<h2>{e(h)}</h2>" + "".join(block(b) for b in blocks) for h, blocks in p["sections"])
+    faq = "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in p["faq"])
+    return f'''<!doctype html>
+<html lang="{lang}" dir="{t["dir"]}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{e(p["title"])}</title>
+<meta name="description" content="{e(p["desc"])}">
+<link rel="canonical" href="{url}">
+{alts}
+{ld_json(faq_ld, crumb_ld)}
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="{e(t["name"])}">
+<meta property="og:title" content="{e(p["title"])}">
+<meta property="og:description" content="{e(p["desc"])}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{BASE}/v/media/card-{lang}.jpg">
+<meta property="og:image:width" content="1024">
+<meta property="og:image:height" content="500">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../../icons/icon-192.png">
+<style>{CSS.replace("../../fonts/", "../../../fonts/")}</style>
+</head>
+<body dir="{t["dir"]}">
+<div class="bar"><div class="wrap">
+  <a class="brand" href="../"><img src="../../../icons/icon-192.png" alt="" width="36" height="36">{e(t["name"])}</a>
+  <div class="langs">{langs}</div>
+  <a class="btn dark" data-get href="{get}">{e(t["get"])}</a>
+</div></div>
+<main id="top">
+<section class="hero thero" style="padding-block:0"><div class="wrap">
+  <nav class="crumb" aria-label="{e(ts["home"])}"><a href="../">{e(t["title"])}</a></nav>
+  <h1>{e(p["h1"])}</h1>
+  <p class="lede">{e(p["lede"])}</p>
+  <div class="cta"><a class="btn light" data-get href="{get}">{e(t["get"])}</a><small>{e(t["store"])}<br>{e(t["iphone"])}</small></div>
+</div></section>
+<section class="art"><div class="wrap">{body}</div></section>
+<section class="faq tfaq"><div class="wrap"><h2>{e(ts["q_h"])}</h2>{faq}</div></section>
+<section class="end"><div class="wrap">
+  <h2>{e(ts["end_h"])}</h2><p>{e(ts["end_p"])}</p>
+  <div class="row"><a class="btn dark" data-get href="{get}">{e(t["get"])}</a></div>
+  <small>{e(t["store"])}<br>{e(t["iphone"])}</small>
+</div></section>
+<section class="topics rel"><div class="wrap"><h2>{e(ts["rel_h"])}</h2><ul>{topic_links(lang, "../", slug)}</ul><a class="back" href="../">{e(ts["back"])}</a></div></section>
+</main>
+<footer><div class="wrap"><span>{e(t["name"])}</span><a href="../../../privacy.html">{e(t["foot_priv"])}</a><a href="../../../">{e(t["foot_app"])}</a></div></footer>
+<script>{TOPIC_JS}</script>
+</body>
+</html>
+'''
+
 def page(lang, t):
     url = f"{BASE}/v/{lang}/"
     get = f'../../get/?l={lang}'
@@ -374,6 +480,7 @@ def page(lang, t):
   <h2>{e(t["p_h"])}</h2><p>{e(t["p"])}</p>
   <div class="rav"><h3>{e(t["r_h"])}</h3><p>{e(t["r"])}</p></div>
 </div></section>
+<section class="topics" id="topics" style="padding-bottom:0"><div class="wrap"><h2>{e(TS[lang]["land_h"])}</h2><ul>{topic_links(lang, "")}</ul></div></section>
 <section class="faq" id="questions"><div class="wrap"><h2>{e(t["q_h"])}</h2>{faq}</div></section>
 <section class="share"><div class="wrap">
   <h2>{e(t["s_h"])}</h2><p>{e(t["s"])}</p>
@@ -400,12 +507,18 @@ def page(lang, t):
 for lang, t in L.items():
     os.makedirs(os.path.join(HERE, lang), exist_ok=True)
     open(os.path.join(HERE, lang, "index.html"), "w", encoding="utf8").write(page(lang, t))
-    print("built", lang)
+    for slug in SLUGS:
+        os.makedirs(os.path.join(HERE, lang, slug), exist_ok=True)
+        open(os.path.join(HERE, lang, slug, "index.html"), "w", encoding="utf8").write(topic_page(lang, slug))
+    print("built", lang, "+", len(SLUGS), "topic pages")
 
 # מפת האתר למנועי החיפוש
 sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
 for lang in L:
     sm.append(f"<url><loc>{BASE}/v/{lang}/</loc>" + "".join(f'<xhtml:link rel="alternate" hreflang="{k}" href="{BASE}/v/{k}/"/>' for k in L) + "</url>")
+for slug in SLUGS:
+    for lang in L:
+        sm.append(f"<url><loc>{BASE}/v/{lang}/{slug}/</loc>" + "".join(f'<xhtml:link rel="alternate" hreflang="{k}" href="{BASE}/v/{k}/{slug}/"/>' for k in L) + "</url>")
 sm.append("</urlset>")
 open(os.path.join(HERE, "..", "sitemap.xml"), "w", encoding="utf8").write("\n".join(sm) + "\n")
 print("built sitemap.xml")
