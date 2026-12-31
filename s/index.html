@@ -138,7 +138,7 @@ ul.links span{display:block;color:var(--mute);font-size:.9rem;overflow-wrap:anyw
 <section aria-labelledby="letH">
   <h2 id="letH">המכתב שנשלח</h2>
   <div class="letter" id="letter"></div>
-  <div class="sig">
+  <div class="sig" hidden>
     <label for="sig">השם שמופיע בהודעה (ריק = נתן / Natan)</label>
     <input id="sig" type="text" autocomplete="off" maxlength="60">
   </div>
@@ -189,28 +189,61 @@ async function load(){
 const LOADED=await load(); const ALL=LOADED||[];
 if(!LOADED){const w=document.createElement('p');w.className='need';w.textContent='הרשימה נעולה. צריך לפתוח את הדף פעם אחת מהקישור המלא שנשלח אליך.';document.querySelector('header').append(w)}
 const MSG={
-fr:`Bonjour,
+fr:`Bonjour, un cadeau pour les femmes qui viennent à votre mikvé : une application de pureté familiale, entièrement gratuite.
 
-Je me permets de vous présenter Maayan, une nouvelle application gratuite et sans publicité pour le suivi de la pureté familiale : hefsek tahara, sept jours propres, soir du mikvé, onot de séparation et rappels discrets. Elle existe en français, en hébreu, en anglais et en espagnol. Tout reste sur le téléphone, sans compte.
+La balanit est la personne en qui les femmes ont confiance, et un mot de sa part vaut plus que toute publicité. C'est pourquoi je m'adresse à vous.
 
-Elle ne remplace pas un Rav : en cas de doute, on pose la question à un Rav.
+Maayan convient à toute femme qui garde la pureté familiale. Elle enregistre le hefsek tahara et les bedikot, calcule les sept jours propres, le soir du mikvé et les onot selon la coutume de la famille, et envoie des rappels discrets. En cas de doute, elle renvoie vers un Rav.
 
-Si elle vous paraît utile, merci de la faire connaître aux femmes qui viennent au mikvé.
+Maayan a été créée לזיכוי הרבים. Une excellente application, sans publicité et sans compte : tout reste sur le téléphone.
 
 https://nrt613.github.io/maayan/v/fr/?s=mikve
 
+Si elle vous paraît digne, une affiche est prête à être accrochée au mikvé :
+https://nrt613.github.io/maayan/get/poster-fr.pdf
+
 Merci beaucoup.`,
-il:`שלום,
+il:`שלום, מתנה לנשים שבאות למקווה שלכם: אפליקציה לטהרת המשפחה, בחינם לגמרי.
 
-מעיין היא אפליקציה חדשה לשמירת טהרת המשפחה, בחינם ובלי פרסומות: רישום הפסק טהרה ובדיקות, חישוב שבעה נקיים וליל הטבילה, עונות פרישה ותזכורות דיסקרטיות. הכול נשמר בטלפון בלבד, בלי חשבון. קיימת גם באנגלית, בצרפתית ובספרדית.
+הבלנית היא מי שנשים סומכות עליה, ומילה ממנה שווה יותר מכל פרסומת. לכן אני פונה אליכם.
 
-מעיין אינה פוסקת הלכה. בכל ספק שואלים רב.
+מעיין מתאימה לכל אישה ששומרת טהרת המשפחה. היא רושמת הפסק טהרה ובדיקות, מחשבת שבעה נקיים, ליל טבילה ועונות פרישה לפי מנהג המשפחה, ושולחת תזכורות דיסקרטיות. בספק היא מפנה לשאול רב.
 
-אשמח אם האפליקציה תגיע לנשים שבאות למקווה.
+מעיין נבנתה לזיכוי הרבים. אפליקציה מעולה, בלי פרסומות ובלי חשבון, והכול נשאר בטלפון.
 
 https://nrt613.github.io/maayan/v/he/?s=mikve
 
-תודה רבה.`};
+אם היא ראויה בעיניכם, יש כרזה מוכנה לתלייה במקווה:
+https://nrt613.github.io/maayan/get/poster-he.pdf
+
+תודה רבה.`,
+kl:`מתנה לנשים שאת מדריכה: אפליקציה לטהרת המשפחה, בחינם לגמרי.
+
+מדריכה היא מי שנשים סומכות עליה בהלכות האלה, ומילה ממנה שווה יותר מכל פרסומת.
+
+מעיין מתאימה לכל אישה ששומרת טהרת המשפחה, מכלה ועד אישה שנשואה שנים רבות. היא רושמת הפסק טהרה ובדיקות, מחשבת שבעה נקיים, ליל טבילה ועונות פרישה לפי מנהג המשפחה, ושולחת תזכורות דיסקרטיות. בספק היא מפנה לשאול רב.
+
+מעיין נבנתה לזיכוי הרבים. אפליקציה מעולה, בלי פרסומות ובלי חשבון, והכול נשאר בטלפון.
+
+https://nrt613.github.io/maayan/v/he/?s=kala
+
+אם היא ראויה בעינייך, מילה ממך תכניס אותה לבתים רבים.
+
+תודה רבה.`,
+kf:`un cadeau pour les femmes que vous accompagnez : une application de pureté familiale, entièrement gratuite.
+
+Une madrikha est la personne en qui les femmes ont confiance pour ces halakhot, et un mot de sa part vaut plus que toute publicité.
+
+Maayan convient à toute femme qui garde la pureté familiale, de la fiancée à la femme mariée depuis de longues années. Elle enregistre le hefsek tahara et les bedikot, calcule les sept jours propres, le soir du mikvé et les onot selon la coutume de la famille, et envoie des rappels discrets. En cas de doute, elle renvoie vers un Rav.
+
+Maayan a été créée לזיכוי הרבים. Une excellente application, sans publicité et sans compte : tout reste sur le téléphone.
+
+https://nrt613.github.io/maayan/v/fr/?s=kala
+
+Si elle vous paraît digne, un mot de votre part la fera entrer dans de nombreux foyers.
+
+Merci beaucoup.`};
+const ORG=/^(Service|Formation|Secrétariat|Religious|Mikvé|Mikvah|מקווה|מדרשת|מכון|מרכז)/;
 const $=i=>document.getElementById(i);
 const ls={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -221,7 +254,7 @@ let S={}; try{S=JSON.parse(ls.get('mz.sent')||'{}')||{}}catch{S={}}
 let tab=({'#israel':'il','#kalot':'kl','#kalot-fr':'kf'}[location.hash]||'fr'), q='', shown=PAGE, db=null, dbOk=false;
 const saveLocal=()=>ls.set('mz.sent',JSON.stringify(S));
 
-function text(g){const n=sig.trim();if(g==='kl')return `שלום, אני ${n||'נתן'}.\nיצרתי את מעיין, אפליקציה חינמית לטהרת המשפחה, לזיכוי הרבים: הפסק טהרה, שבעה נקיים, ליל טבילה, עונות פרישה ותזכורות. בלי פרסומות, והכול נשמר בטלפון בלבד. אשמח אם היא תגיע לכלות.\n\nhttps://nrt613.github.io/maayan/v/he/?s=kala`;if(g==='kf')return `Bonjour, je suis ${n||'Natan'}, d'Israël.\nJ'ai créé Maayan, une application gratuite de pureté familiale, לזיכוי הרבים : hefsek tahara, sept jours propres, soir du mikvé, onot et rappels. Sans publicité, tout reste sur le téléphone. Merci de la faire connaître aux fiancées.\n\nhttps://nrt613.github.io/maayan/v/fr/?s=kala`;return g==='fr'?`Bonjour, je suis ${n||'Natan'}, d'Israël.\nJ'ai créé Maayan, une application gratuite de pureté familiale, לזיכוי הרבים. Merci de la faire connaître aux femmes qui viennent au mikvé.\n\nhttps://nrt613.github.io/maayan/v/fr/?s=mikve`:`שלום, אני ${n||'נתן'}.\nיצרתי את מעיין, אפליקציה חינמית לטהרת המשפחה, לזיכוי הרבים. אשמח אם היא תגיע לנשים שבאות למקווה.\n\nhttps://nrt613.github.io/maayan/v/he/?s=mikve`}
+function text(g,c){const nm=c&&c.n&&!ORG.test(c.n)?c.n.trim():'';if(g==='kl')return (nm?nm+' שלום, ':'שלום, ')+MSG.kl;if(g==='kf')return (nm?'Bonjour '+nm+', ':'Bonjour, ')+MSG.kf;return MSG[g]}
 function mine(c){return role&&c.p===(role==='a'?0:1)}
 function countToday(){const t=today();let n=0;for(const k in S){const e=S[k];if(e.st==='sent'&&e.by===role&&e.day===t)n++}return n}
 
@@ -236,7 +269,7 @@ function row(c,full){
   if(st){const u=el('button','undo','ביטול');u.type='button';u.onclick=()=>unmark(c.id);acts.append(u)}
   else{
     const a=el('a','btn send',full?'מחר':'שליחה'); a.target='_blank'; a.rel='noopener';
-    if(full)a.setAttribute('aria-disabled','true'); else{a.href='https://wa.me/'+c.id+'?text='+encodeURIComponent(text(c.g));a.onclick=()=>setTimeout(()=>mark(c.id,'sent'),0)}
+    if(full)a.setAttribute('aria-disabled','true'); else{a.href='https://wa.me/'+c.id+'?text='+encodeURIComponent(text(c.g,c));a.onclick=()=>setTimeout(()=>mark(c.id,'sent'),0)}
     const s=el('button','skip','דילוג');s.type='button';s.onclick=()=>mark(c.id,'skip');
     acts.append(a,s);
   }
